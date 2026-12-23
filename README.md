@@ -156,7 +156,7 @@ app applies it automatically on a later open or within the background check inte
    Keep the original key: a different key produces an APK that cannot install over the previous build.
 
 **Version code formula** (in `release.yml`): `major*100000 + minor*1000 + patch*10 + suffix`, where suffix is `9` for
-Stable and `1..8` for Beta. Example: `v1.1.0` → `101009`, `v1.1.1-beta.1` → `101111`, `v1.1.1` → `101119`.
+Stable and `1..8` for Beta. Example: `v1.1.0` → `101009`, `v1.1.1-beta.1` → `101011`, `v1.1.1` → `101119`.
 This keeps every new build higher than the installed one and keeps the final Stable above its Beta builds.
 
 ## CI
@@ -182,7 +182,15 @@ scans shipped files for GitHub tokens / private keys.
 
 ## Verification status
 
-- Android: `:app:compileDebugKotlin`, `:app:assembleDebug` and `:app:assembleRelease` — see the latest commit / CI run for the result.
+- Android: `:app:compileDebugKotlin`, `:app:assembleDebug` and `:app:assembleRelease` passed locally. GitHub Actions
+  runs `CI`, `Release` and `pages build and deployment` are green on the latest code commit.
+- Published releases (built and signed by `release.yml` with the original debug key, certificate SHA-256
+  `f7239c77…a836`):
+  - `v1.1.0` (Stable): `GlasmioMusic-1.1.0.apk`, versionCode `101009`, SHA-256 `f1a4d3fe24c6849d6b86db0efe820ed0a3f79d0024182f4da4d2894e1bab258b`.
+  - `v1.1.1-beta.1` (Beta pre-release): `GlasmioMusic-1.1.1-beta.1.apk`, versionCode `101011`.
+- Landing page checks (live GitHub Pages in a headless browser): no console errors; no horizontal scroll at 390, 1024
+  and 1440 px; Arabic/English toggle and RTL work; `prefers-reduced-motion` disables animations and shows all
+  sections; latest Stable version, size, date and APK links come from the GitHub Releases API.
 - Unit tests: the project has no test sources yet; `testDebugUnitTest` runs as NO-SOURCE.
 - Runtime tests on a device (settings navigation and back button, persistence, update download/verify/install,
   Remote Config fetch/rollback, widgets, lock screen, lyrics) were **not** executed here because the sandbox has no
