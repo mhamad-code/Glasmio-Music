@@ -15,11 +15,16 @@
 
   // Language: English LTR / Arabic RTL.
   const langToggle = document.getElementById('langToggle');
+  let latestStableRelease = null;
   function setLang(lang) {
     const next = lang === 'ar' ? 'ar' : 'en';
     root.lang = next;
     root.dir = next === 'ar' ? 'rtl' : 'ltr';
     try { localStorage.setItem('glasmio-lang', next); } catch (e) { /* private mode */ }
+    if (latestStableRelease) {
+      const dateEl = document.getElementById('stableDate');
+      if (dateEl) dateEl.textContent = formatDate(latestStableRelease.published_at);
+    }
     if (langToggle) {
       langToggle.querySelectorAll('[data-lang]').forEach((btn) => {
         const on = btn.dataset.lang === next;
@@ -127,7 +132,10 @@
     const version = (release.tag_name || '').replace(/^v/i, '');
     if (versionEl) versionEl.textContent = version ? `v${version}` : '—';
     if (sizeEl && kind === 'stable') sizeEl.textContent = formatBytes(apk?.size);
-    if (dateEl && kind === 'stable') dateEl.textContent = formatDate(release.published_at);
+    if (kind === 'stable') {
+      latestStableRelease = release;
+      if (dateEl) dateEl.textContent = formatDate(release.published_at);
+    }
     if (notesEl && kind === 'stable') notesEl.textContent = (release.body || '').trim();
     if (link && apk) {
       link.href = apk.browser_download_url;
