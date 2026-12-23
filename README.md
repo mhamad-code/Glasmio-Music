@@ -384,13 +384,21 @@ scans shipped files for GitHub tokens / private keys.
 
 - **Android local:** `:app:compileDebugKotlin`, `:app:testDebugUnitTest` (16 tests, 0 failures) and
   `:app:assembleDebug` passed in this environment with JDK 21 and Android SDK 37.1.
-- **Release:** Beta `v1.2.0-beta.1` (versionCode `102001`) is published through the existing `release.yml`
-  workflow as a pre-release. Stable was **not** published because no device tests were run.
-- **Landing page:** tested locally in a headless Chromium browser at 1440×900 and 390×844: WebGL scene ready,
-  `glass-ring.glb` loaded, 0 console errors (only the headless GPU `ReadPixels` performance warning), no page
-  overflow, AR/RTL toggle switches direction and mirrors the Song Display phone, `prefers-reduced-motion` renders a
-  static frame with all 38 reveals visible, and a simulated no-WebGL context falls back with the canvas hidden.
-  Live GitHub Pages was checked after deployment (see the latest Actions run).
+- **Release:** Beta `v1.2.0-beta.1` is published through the existing `release.yml` workflow as a pre-release
+  (Release run success; CI on the same commit success). Asset `GlasmioMusic-1.2.0-beta.1.apk` is 86,749,963 bytes
+  (82.7 MB), versionCode `102001`, versionName `1.2.0-beta.1`, SHA-256
+  `fe765e16c80466beab4337202a144394949efe624d553ed4c8daee3a9581d84f` (matches `SHA256SUMS.txt`), signed with the
+  original key (certificate SHA-256 `f7239c77…a836`). `aapt2` shows `com.glasmio.music`; the APK contains no web
+  libraries, GLB or `docs/` files. Stable was **not** published because no device tests were run; `v1.1.0` remains
+  the latest Stable.
+- **Landing page:** tested locally in a headless Chromium browser at 1440×900 and 390×844, then on live GitHub
+  Pages (`https://mhamad-code.github.io/Glasmio-Music/?v=spatial1`): WebGL scene ready, `glass-ring.glb` loaded,
+  15 draw calls, no console entries on the live tab (only the headless GPU `ReadPixels` performance warning locally),
+  no page overflow, AR/RTL toggle switches direction and mirrors the Song Display phone, `prefers-reduced-motion`
+  renders a static frame with all 38 reveals visible, and a simulated no-WebGL context falls back with the canvas
+  hidden. Every vendor script, `spatial.js`, `styles.css`, `app.js` and the GLB returned HTTP 200 on Pages; the
+  Download section loaded Stable and Beta data from the GitHub Releases API (Beta link resolves to
+  `v1.2.0-beta.1`).
 - **Unit tests cover:** legacy config compatibility, invalid JSON, version rules (downgrade / `minAppVersionCode`),
   unknown default theme and section IDs, all 5 presets, the 13-component registry + default variants, clamping and
   ignoring invalid values, hex colour parsing, home section reordering, the full `songDisplay` schema, global preset
