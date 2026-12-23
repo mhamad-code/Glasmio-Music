@@ -25,6 +25,7 @@ html {
   scroll-behavior: smooth;
   background: var(--bg);
   color-scheme: dark;
+  overflow-x: clip;
 }
 
 body {
@@ -34,7 +35,7 @@ body {
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -661,7 +662,7 @@ footer { padding: 44px 0 56px; border-top: 1px solid rgba(255,255,255,.08); marg
 [data-parallax] { will-change: transform; transform: translate3d(0, calc(var(--sy, 0) * -0.045px * var(--speed, 1)), 0); }
 
 /* Responsive */
-@media (max-width: 1020px) {
+@media (max-width: 1100px) {
   .hero-grid, .about-grid, .split, .download-card { grid-template-columns: 1fr; }
   .hero { padding-top: 130px; min-height: auto; }
   .hero-stage { min-height: 600px; order: 2; }
@@ -684,6 +685,9 @@ footer { padding: 44px 0 56px; border-top: 1px solid rgba(255,255,255,.08); marg
   .features-grid, .theme-grid, .gallery, .stats, .release-meta { grid-template-columns: 1fr; }
   .feature.wide { grid-column: auto; flex-direction: column; }
   .hero-stage { min-height: 560px; transform: scale(.9); }
+  .ring-1 { width: 340px; height: 340px; }
+  .ring-2 { width: 280px; height: 280px; }
+  .ring-3 { width: 400px; height: 400px; }
   .phone { width: 272px; height: 572px; }
   .floating-chip { font-size: .72rem; padding: 8px 11px; }
   .chip-1 { left: 0; top: 4%; }
