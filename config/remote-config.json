@@ -1,0 +1,27 @@
+{
+  "configVersion": 1,
+  "updatedAt": "2026-12-22T00:00:00Z",
+  "minAppVersionCode": 1,
+  "defaultTheme": "Emerald",
+  "features": {
+    "lyrics": true,
+    "sleep_timer": true
+  },
+  "texts": {
+    "home_tagline": "Your local music, in Liquid Glass.",
+    "about_description": "A local music player built with Kotlin, Jetpack Compose and the Glasmio Liquid Glass UI library."
+  },
+  "sections": [
+    { "id": "appearance", "visible": true, "order": 1 },
+    { "id": "app_icon", "visible": true, "order": 2 },
+    { "id": "updates", "visible": true, "order": 3 },
+    { "id": "audio", "visible": true, "order": 4 },
+    { "id": "playback", "visible": true, "order": 5 },
+    { "id": "library", "visible": true, "order": 6 },
+    { "id": "widgets", "visible": true, "order": 7 },
+    { "id": "lockscreen", "visible": true, "order": 8 },
+    { "id": "lyrics", "visible": true, "order": 9 },
+    { "id": "storage", "visible": true, "order": 10 },
+    { "id": "about", "visible": true, "order": 11 }
+  ]
+}

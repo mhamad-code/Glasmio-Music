@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_small_label">Glasmio صغير</string>
+    <string name="widget_medium_label">Glasmio متوسط</string>
+    <string name="widget_large_label">Glasmio كبير</string>
+    <string name="widget_small_desc">الغلاف واسم الأغنية والفنان وأزرار التشغيل.</string>
+    <string name="widget_medium_desc">الغلاف ومعلومات الأغنية وشريط التقدم والأزرار.</string>
+    <string name="widget_large_desc">مشغل كامل مع العشوائي وشريط التقدم والتكرار.</string>
+    <string name="widget_idle_title">Glasmio Music</string>
+    <string name="widget_idle_subtitle">اضغط للفتح والتشغيل</string>
+</resources>

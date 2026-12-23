@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag: v1.2.0 (Stable) or v1.2.0-beta.1 (Beta)"
+        required: true
+        type: string
+      prerelease:
+        description: "Publish as a Beta pre-release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build signed APK and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version, channel and version code
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+            echo "::error::Invalid tag '$TAG'. Use vX.Y.Z for Stable or vX.Y.Z-beta.N for Beta."
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          if [[ "$VERSION" == *-beta.* ]]; then
+            CHANNEL="Beta"
+            PRE="true"
+            BETA_NUM="${VERSION##*-beta.}"
+            if (( BETA_NUM < 1 || BETA_NUM > 8 )); then
+              echo "::error::Beta number must be 1..8 so the final Stable release always has a higher versionCode."
+              exit 1
+            fi
+          else
+            CHANNEL="Stable"
+            PRE="false"
+            BETA_NUM="0"
+            if [[ "${INPUT_PRERELEASE:-false}" == "true" ]]; then
+              echo "::error::Stable tags cannot be published as a pre-release. Use a -beta.N tag for Beta."
+              exit 1
+            fi
+          fi
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${VERSION%%-*}"
+          BASE=$((MAJOR*100000 + MINOR*1000 + PATCH*10))
+          if [[ "$CHANNEL" == "Beta" ]]; then
+            CODE=$((BASE + BETA_NUM))
+          else
+            CODE=$((BASE + 9))
+          fi
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "channel=$CHANNEL"
+            echo "prerelease=$PRE"
+            echo "version_code=$CODE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Resolved: $TAG -> version $VERSION, channel $CHANNEL, versionCode $CODE"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify signing secrets are present
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_B64" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::Signing secrets are missing. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in Settings > Secrets and variables > Actions. No APK was published."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/signing/release.keystore"
+          test -s "$RUNNER_TEMP/signing/release.keystore"
+          echo "GLASMIO_KEYSTORE_FILE=$RUNNER_TEMP/signing/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK and run tests
+        env:
+          GLASMIO_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GLASMIO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GLASMIO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease :app:testReleaseUnitTest \
+            -PglasmioVersionName="${{ steps.version.outputs.version }}" \
+            -PglasmioVersionCode="${{ steps.version.outputs.version_code }}" \
+            --console=plain
+
+      - name: Prepare release files
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" "release/GlasmioMusic-${{ steps.version.outputs.version }}.apk"
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+          ls -la release
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Glasmio Music ${{ steps.version.outputs.version }} (${{ steps.version.outputs.channel }})"
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          body: |
+            **Channel:** ${{ steps.version.outputs.channel }}
+            **Version code:** ${{ steps.version.outputs.version_code }}
+
+            ### Install
+            1. Download `GlasmioMusic-${{ steps.version.outputs.version }}.apk`.
+            2. Open the file and allow installs from your browser or file manager if Android asks.
+            3. Install over the previous version. The APK is signed with the same key, so your data stays intact.
+
+            ${{ steps.version.outputs.channel == 'Beta' && '> Beta builds may contain bugs. Switch to the Stable channel in Update Center for daily use.' || '' }}
+          files: |
+            release/GlasmioMusic-${{ steps.version.outputs.version }}.apk
+            release/SHA256SUMS.txt
+          fail_on_unmatched_files: true

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mhamad-code.github.io/Glasmio-Music/sitemap.xml

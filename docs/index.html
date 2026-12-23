@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glasmio Music — Local Music in Liquid Glass</title>
+  <meta name="description" content="Glasmio Music is a local Android music player with Apple Liquid Glass design, synced lyrics, dynamic album colors, home screen widgets, themes and a built-in GitHub update center.">
+  <meta name="theme-color" content="#04060b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://mhamad-code.github.io/Glasmio-Music/">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Glasmio Music">
+  <meta property="og:title" content="Glasmio Music — Local Music in Liquid Glass">
+  <meta property="og:description" content="A beautiful local Android music player with 3D Liquid Glass design, synced lyrics, widgets, themes and GitHub updates.">
+  <meta property="og:url" content="https://mhamad-code.github.io/Glasmio-Music/">
+  <meta property="og:image" content="https://mhamad-code.github.io/Glasmio-Music/assets/og.png">
+  <meta property="og:image:width" content="1392">
+  <meta property="og:image:height" content="752">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Glasmio Music — Local Music in Liquid Glass">
+  <meta name="twitter:description" content="Local Android music player with Liquid Glass design, synced lyrics, widgets and GitHub updates.">
+  <meta name="twitter:image" content="https://mhamad-code.github.io/Glasmio-Music/assets/og.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Glasmio Music",
+    "operatingSystem": "Android 12+",
+    "applicationCategory": "MusicApplication",
+    "description": "Local Android music player with Liquid Glass design, synced lyrics, dynamic album colors, widgets and a GitHub update center.",
+    "downloadUrl": "https://github.com/mhamad-code/Glasmio-Music/releases/latest",
+    "codeRepository": "https://github.com/mhamad-code/Glasmio-Music",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://www.apache.org/licenses/LICENSE-2.0"
+  }
+  </script>
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 6l8-3 8 3-8 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 12l8 3 8-3M4 17l8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.5l2 1.2M17.5 15.3l2 1.2M4.5 16.5l2-1.2M17.5 8.7l2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM19 5v14l-9-7z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM5 5v14l9-7z" fill="currentColor"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 5 10 9 10H20M3 17h3.5c1.7 0 2.8-1.8 3.7-3.8M20 7h-4.5c-1.6 0-2.7 1.6-3.6 3.5M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h12M4 11h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 15v5l4-2.5z" fill="currentColor"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.3-.9 2.3-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.2A3.5 3.5 0 0 0 21 10.8C21 6.5 16.9 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.8" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="15" cy="7.8" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 18l5-4 4 3 3-2 4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download-app" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 12v4.5M8.5 14.5l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .8C5.7.8.6 5.9.6 12.2c0 5 3.3 9.3 7.8 10.8.6.1.8-.2.8-.5v-2c-3.2.7-3.8-1.4-3.8-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.9 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5a11.4 11.4 0 0 0 7.8-10.8C23.4 5.9 18.3.8 12 .8z" fill="currentColor"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-queue2" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 15v5l4-2.5z" fill="currentColor"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20z" fill="currentColor"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="#top">
+        <img src="assets/icon.svg" alt="" width="30" height="30">
+        <span>Glasmio Music</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features"><span class="en">Features</span><span class="ar">الميزات</span></a>
+        <a href="#design"><span class="en">Design</span><span class="ar">التصميم</span></a>
+        <a href="#gallery"><span class="en">Screens</span><span class="ar">الواجهات</span></a>
+        <a href="#download"><span class="en">Download</span><span class="ar">التنزيل</span></a>
+        <a href="#github"><span class="en">GitHub</span><span class="ar">GitHub</span></a>
+      </div>
+      <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ar" aria-pressed="false">ع</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <span class="pill"><svg width="14" height="14" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="en">Liquid Glass music player for Android</span><span class="ar">مشغل موسيقى بتصميم Liquid Glass لأندرويد</span></span>
+          <h1><span class="en">Your local music,<br><span class="grad">in Liquid Glass.</span></span><span class="ar">موسيقاك المحلية،<br><span class="grad">بتصميم زجاجي سائل.</span></span></h1>
+          <p class="lead"><span class="en">Glasmio Music plays the audio files on your phone with real optical glass, dynamic album colors, synced lyrics, widgets and a built-in update center. No account. No upload. No ads.</span><span class="ar">يشغّل Glasmio Music ملفاتك الصوتية بهوية زجاجية حقيقية، وألوان ديناميكية للأغلفة، وكلمات متزامنة، وويدجت، ومركز تحديثات مدمج. بدون حساب، وبدون رفع ملفات، وبدون إعلانات.</span></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="downloadStable" href="https://github.com/mhamad-code/Glasmio-Music/releases/latest">
+              <svg aria-hidden="true"><use href="#i-download"/></svg>
+              <span class="en">Download for Android</span><span class="ar">تنزيل لأندرويد</span>
+            </a>
+            <a class="btn btn-glass" href="https://github.com/mhamad-code/Glasmio-Music" target="_blank" rel="noopener">
+              <svg aria-hidden="true"><use href="#i-github"/></svg>
+              GitHub
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span class="pill"><span class="en">Android 12+</span><span class="ar">أندرويد 12+</span></span>
+            <span class="pill"><span class="en">Free &amp; open source</span><span class="ar">مجاني ومفتوح المصدر</span></span>
+            <span class="pill"><span class="en">Arabic &amp; English</span><span class="ar">العربية والإنجليزية</span></span>
+          </div>
+        </div>
+
+        <div class="hero-stage reveal" style="--d:150ms" aria-label="Glasmio Music Now Playing screen preview">
+          <span class="ring ring-1" aria-hidden="true"></span>
+          <span class="ring ring-2" aria-hidden="true"></span>
+          <span class="ring ring-3" aria-hidden="true"></span>
+          <div class="floating-chip chip-1"><i></i><span class="en">Dynamic album colors</span><span class="ar">ألوان ديناميكية للأغلفة</span></div>
+          <div class="floating-chip chip-2"><i></i><span class="en">Synced lyrics</span><span class="ar">كلمات متزامنة</span></div>
+          <div class="floating-chip chip-3"><i></i><span class="en">3 widget sizes</span><span class="ar">3 أحجام ويدجت</span></div>
+          <div class="phone hero-phone" aria-hidden="true">
+            <div class="phone-screen">
+              <div class="notch"></div>
+              <div class="np-screen">
+                <div class="p-status" style="padding:14px 2px 2px"><span>9:41</span><span>●●●</span></div>
+                <div class="np-top">
+                  <span class="p-icon-btn"><svg><use href="#i-chev-down"/></svg></span>
+                  <div class="p-card" style="display:flex;padding:3px;border-radius:999px;font-size:9.5px;font-weight:700">
+                    <span style="padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.2)">Player</span>
+                    <span style="padding:4px 12px;border-radius:999px;opacity:.6">Lyrics</span>
+                  </div>
+                  <span class="p-icon-btn"><svg><use href="#i-more"/></svg></span>
+                </div>
+                <div class="np-art"><span class="shine"></span><span class="disc"></span></div>
+                <div class="np-info"><b>Midnight Glass</b><small>Glasmio Demo · Liquid Glass Sessions</small></div>
+                <div class="np-lyric">“Dancing in the glass light…”</div>
+                <div class="np-progress"><div class="np-bar"><i></i></div><div class="np-times"><span>1:24</span><span>3:18</span></div></div>
+                <div class="np-controls">
+                  <span><svg><use href="#i-shuffle"/></svg></span>
+                  <span><svg><use href="#i-prev"/></svg></span>
+                  <span class="main"><svg><use href="#i-pause"/></svg></span>
+                  <span><svg><use href="#i-next"/></svg></span>
+                  <span><svg><use href="#i-repeat"/></svg></span>
+                </div>
+                <div class="np-bottom">
+                  <span><svg><use href="#i-queue"/></svg>Queue</span>
+                  <span><svg><use href="#i-heart"/></svg>Favorite</span>
+                  <span><svg><use href="#i-volume"/></svg>Audio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="wrap about-grid">
+        <div class="about-copy reveal">
+          <span class="eyebrow"><span class="en">About Glasmio</span><span class="ar">عن Glasmio</span></span>
+          <h2><span class="en">A quiet player for the music <span class="grad">you already own.</span></span><span class="ar">مشغّل هادئ لموسيقاك <span class="grad">الموجودة على جهازك.</span></span></h2>
+          <p><span class="en">Glasmio Music indexes the audio files on your device and turns them into a glass library: songs, albums, artists, folders, genres, playlists and favorites. Everything stays on your phone.</span><span class="ar">يفهرس Glasmio Music ملفات الصوت على جهازك ويحوّلها إلى مكتبة زجاجية: أغانٍ، وألبومات، وفنانين، ومجلدات، وأنواع، وقوائم تشغيل، ومفضلة. كل شيء يبقى على هاتفك.</span></p>
+          <p><span class="en">The interface is built with the Glasmio Liquid Glass library, so glass surfaces sample the real backdrop with blur, refraction and adaptive tint. Settings are organized into dedicated pages, and updates arrive from GitHub Releases with a manual, verified install.</span><span class="ar">الواجهة مبنية بمكتبة Glasmio للزجاج السائل، فتأخذ الأسطح الزجاجية ألوان الخلفية الحقيقية مع التمويه والانكسار. الإعدادات منظمة في صفحات مستقلة، والتحديثات تأتي من GitHub Releases بتثبيت يدوي موثّق.</span></p>
+        </div>
+        <div class="stats reveal" style="--d:120ms">
+          <div class="glass stat"><b>100%</b><small><span class="en">Offline local library</span><span class="ar">مكتبة محلية دون إنترنت</span></small></div>
+          <div class="glass stat"><b>4</b><small><span class="en">Glass themes</span><span class="ar">سمات زجاجية</span></small></div>
+          <div class="glass stat"><b>3</b><small><span class="en">Home screen widget sizes</span><span class="ar">أحجام ويدجت للشاشة الرئيسية</span></small></div>
+          <div class="glass stat"><b>11</b><small><span class="en">Dedicated settings pages</span><span class="ar">صفحة إعدادات مستقلة</span></small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="en">Features</span><span class="ar">الميزات</span></span>
+          <h2><span class="en">Everything a local player needs, <span class="grad">nothing it does not.</span></span><span class="ar">كل ما يحتاجه المشغّل المحلي، <span class="grad">لا أكثر.</span></span></h2>
+          <p><span class="en">Every feature below exists in the app today.</span><span class="ar">كل ميزة أدناه موجودة فعلياً في التطبيق.</span></p>
+        </div>
+        <div class="features-grid">
+          <article class="glass feature reveal">
+            <div class="f-ico"><svg><use href="#i-library"/></svg></div>
+            <h3><span class="en">Local Library</span><span class="ar">مكتبة محلية</span></h3>
+            <p><span class="en">Fast on-device scanning with folder exclusions, minimum track length and a manual rescan.</span><span class="ar">فحص سريع على الجهاز مع استبعاد مجلدات، وحدّ أدنى لمدة الأغنية، وإعادة فحص يدوية.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:60ms">
+            <div class="f-ico"><svg><use href="#i-sparkle"/></svg></div>
+            <h3><span class="en">Liquid Glass Design</span><span class="ar">تصميم Liquid Glass</span></h3>
+            <p><span class="en">Real glass blur, refraction shaders on Android 13+, adaptive tint and Reduce Transparency.</span><span class="ar">تمويه زجاجي حقيقي، وانكسار على أندرويد 13+، وتلوين متكيف، وخيار تقليل الشفافية.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:120ms">
+            <div class="f-ico"><svg><use href="#i-palette"/></svg></div>
+            <h3><span class="en">Dynamic Album Colors</span><span class="ar">ألوان الألبوم الديناميكية</span></h3>
+            <p><span class="en">Now Playing, the notification and widgets follow the palette of the current cover art.</span><span class="ar">تتبع شاشة التشغيل والإشعار والويدجت ألوان غلاف الأغنية الحالية.</span></p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="f-ico"><svg><use href="#i-text"/></svg></div>
+            <h3><span class="en">Synced Lyrics</span><span class="ar">كلمات متزامنة</span></h3>
+            <p><span class="en">Embedded lyrics and nearby LRC files load automatically. Import LRC or text, then tap any line to seek.</span><span class="ar">تُقرأ الكلمات المضمنة وملفات LRC المجاورة تلقائياً. استورد ملفاً أو نصاً واضغط على أي سطر للانتقال إليه.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:60ms">
+            <div class="f-ico"><svg><use href="#i-wave"/></svg></div>
+            <h3><span class="en">Equalizer &amp; Bass Boost</span><span class="ar">موازن الصوت وتعزيز الباص</span></h3>
+            <p><span class="en">System audio effects bound to the player session, with presets and adjustable bass strength.</span><span class="ar">مؤثرات صوتية من النظام مرتبطة بجلسة المشغل، مع إعدادات مسبقة وقوة باص قابلة للضبط.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:120ms">
+            <div class="f-ico"><svg><use href="#i-moon"/></svg></div>
+            <h3><span class="en">Sleep Timer</span><span class="ar">مؤقت النوم</span></h3>
+            <p><span class="en">Stop playback after 5 to 60 minutes, or at the end of the current song.</span><span class="ar">أوقف التشغيل بعد 5 إلى 60 دقيقة، أو عند انتهاء الأغنية الحالية.</span></p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="f-ico"><svg><use href="#i-queue"/></svg></div>
+            <h3><span class="en">Queue &amp; Playlists</span><span class="ar">قائمة الانتظار والقوائم</span></h3>
+            <p><span class="en">Reorder the queue, play next, add to queue, build playlists and keep favorites in sync.</span><span class="ar">أعد ترتيب قائمة الانتظار، وشغّل التالي، وأضف إليها، وأنشئ قوائم تشغيل واحفظ المفضلة.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:60ms">
+            <div class="f-ico"><svg><use href="#i-photo"/></svg></div>
+            <h3><span class="en">App Icon Studio</span><span class="ar">استوديو أيقونة التطبيق</span></h3>
+            <p><span class="en">Four built-in launcher icons switch instantly. A gallery photo can be cropped into a pinned shortcut icon.</span><span class="ar">أربع أيقونات مدمجة تتبدّل فوراً. ويمكن قص صورة من المعرض لتكون أيقونة اختصار على الشاشة الرئيسية.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:120ms">
+            <div class="f-ico"><svg><use href="#i-gear"/></svg></div>
+            <h3><span class="en">Sectioned Settings</span><span class="ar">إعدادات منظمة</span></h3>
+            <p><span class="en">Eleven dedicated pages with clear back navigation. Every change is saved automatically.</span><span class="ar">إحدى عشرة صفحة مستقلة مع رجوع واضح. تُحفظ كل التغييرات تلقائياً.</span></p>
+          </article>
+          <article class="glass feature reveal">
+            <div class="f-ico"><svg><use href="#i-download"/></svg></div>
+            <h3><span class="en">Update Center</span><span class="ar">مركز التحديثات</span></h3>
+            <p><span class="en">Stable and Beta channels from GitHub Releases. Manual download, then checks for size, package, version and signing certificate.</span><span class="ar">قناتا Stable وBeta من GitHub Releases. تنزيل يدوي ثم تحقق من الحجم والحزمة والإصدار وتوقيع التطبيق.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:60ms">
+            <div class="f-ico"><svg><use href="#i-sparkle"/></svg></div>
+            <h3><span class="en">Remote Config</span><span class="ar">إعدادات عن بُعد</span></h3>
+            <p><span class="en">UI sections, text and built-in feature flags can change from a JSON file in the repository, with rollback to the last good copy.</span><span class="ar">يمكن تغيير أقسام الواجهة والنصوص وبعض خصائص الميزات من ملف JSON في المستودع، مع رجوع تلقائي لآخر نسخة سليمة.</span></p>
+          </article>
+          <article class="glass feature reveal" style="--d:120ms">
+            <div class="f-ico"><svg><use href="#i-shield"/></svg></div>
+            <h3><span class="en">Private by Design</span><span class="ar">خصوصية بالتصميم</span></h3>
+            <p><span class="en">No account, no analytics and no audio upload. Network access is used only for GitHub releases and config.</span><span class="ar">بدون حساب أو تحليلات أو رفع للصوت. يُستخدم الإنترنت فقط لجلب إصدارات GitHub وملف الإعدادات.</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MUSIC PLAYER SHOWCASE -->
+    <section id="player">
+      <div class="wrap split">
+        <div class="stage-3d reveal">
+          <span class="glow" aria-hidden="true"></span>
+          <div class="phone" aria-hidden="true">
+            <div class="phone-screen">
+              <div class="notch"></div>
+              <div class="np-screen">
+                <div class="p-status" style="padding:14px 2px 2px"><span>9:41</span><span>●●●</span></div>
+                <div class="np-top">
+                  <span class="p-icon-btn"><svg><use href="#i-chev-down"/></svg></span>
+                  <div class="p-card" style="display:flex;padding:3px;border-radius:999px;font-size:9.5px;font-weight:700">
+                    <span style="padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.2)">Player</span>
+                    <span style="padding:4px 12px;border-radius:999px;opacity:.6">Lyrics</span>
+                  </div>
+                  <span class="p-icon-btn"><svg><use href="#i-more"/></svg></span>
+                </div>
+                <div class="np-art" style="background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), transparent 18%), radial-gradient(circle at 58% 56%, #7dd3fc 0%, #60a5fa 28%, #6366f1 56%, #0b1020 84%);"><span class="shine"></span><span class="disc"></span></div>
+                <div class="np-info"><b>Frostlight</b><small>Glasmio Demo · Liquid Glass Sessions</small></div>
+                <div class="np-lyric">“Every colour bends to the sound…”</div>
+                <div class="np-progress"><div class="np-bar"><i style="width:64%"></i></div><div class="np-times"><span>2:07</span><span>3:22</span></div></div>
+                <div class="np-controls">
+                  <span><svg><use href="#i-shuffle"/></svg></span>
+                  <span><svg><use href="#i-prev"/></svg></span>
+                  <span class="main"><svg><use href="#i-play"/></svg></span>
+                  <span><svg><use href="#i-next"/></svg></span>
+                  <span><svg><use href="#i-repeat"/></svg></span>
+                </div>
+                <div class="np-bottom">
+                  <span><svg><use href="#i-queue"/></svg>Queue</span>
+                  <span><svg><use href="#i-heart-fill"/></svg>Favorite</span>
+                  <span><svg><use href="#i-volume"/></svg>Audio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal" style="--d:120ms">
+          <span class="eyebrow"><span class="en">Music Player</span><span class="ar">المشغل</span></span>
+          <h2><span class="en">The cover becomes <span class="grad">the room.</span></span><span class="ar">يتحوّل الغلاف إلى <span class="grad">مساحة كاملة.</span></span></h2>
+          <p class="lead" style="margin-top:16px"><span class="en">Open a song and the entire player shifts its palette to the cover art. Controls float on glass above the backdrop; lyrics live one tap away.</span><span class="ar">افتح أغنية فتتبدّل ألوان المشغل بالكامل حسب غلافها. تطفو عناصر التحكم على الزجاج فوق الخلفية، وتبعد الكلمات ضغطة واحدة.</span></p>
+          <ul class="bullets">
+            <li><span class="check">✓</span><span><b><span class="en">Player / Lyrics tabs</span><span class="ar">تبويبا المشغل والكلمات</span></b> — <span class="en">synced lines highlight and seek on tap; expand for a full lyric view.</span><span class="ar">تتوهّج الأسطر المتزامنة وتنتقل بالضغط؛ ووسّع لعرض الكلمات كاملة.</span></span></li>
+            <li><span class="check">✓</span><span><b><span class="en">Playback speed</span><span class="ar">سرعة التشغيل</span></b> — <span class="en">0.5× to 2×, applied live and saved for next sessions.</span><span class="ar">من 0.5× إلى 2×، تُطبّق فوراً وتُحفظ للجلسات القادمة.</span></span></li>
+            <li><span class="check">✓</span><span><b><span class="en">Queue &amp; Audio sheets</span><span class="ar">قائمتا الانتظار والصوت</span></b> — <span class="en">reorder upcoming songs and tune the equalizer without leaving the player.</span><span class="ar">أعد ترتيب الأغاني القادمة واضبط موازن الصوت دون مغادرة المشغل.</span></span></li>
+            <li><span class="check">✓</span><span><b><span class="en">Background playback</span><span class="ar">تشغيل في الخلفية</span></b> — <span class="en">Media3 foreground service with lock screen and notification controls.</span><span class="ar">خدمة Media3 أمامية مع عناصر تحكم على شاشة القفل وفي الإشعارات.</span></span></li>
+            <li><span class="check">✓</span><span><b><span class="en">Session restore</span><span class="ar">استئناف الجلسة</span></b> — <span class="en">reopens your queue, track and position; optional autoplay on open.</span><span class="ar">يعيد قائمتك وأغنيتك وموضع التشغيل؛ مع خيار التشغيل التلقائي عند الفتح.</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIQUID GLASS DESIGN -->
+    <section id="design">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="en">Liquid Glass Design</span><span class="ar">تصميم Liquid Glass</span></span>
+          <h2><span class="en">Layers of light, <span class="grad">not flat panels.</span></span><span class="ar">طبقات من الضوء، <span class="grad">لا لوحات مسطّحة.</span></span></h2>
+          <p><span class="en">Surfaces are built with the Glasmio library: each glass card samples the content behind it, applies blur and saturation, then adds edge highlights and depth shadows. You can tune the effect.</span><span class="ar">الأسطح مبنية بمكتبة Glasmio: كل بطاقة زجاجية تأخذ الألوان من الخلفية وتطبّق التمويه والتشبّع، ثم تضيف انعكاسات على الحواف وظلالاً للعمق. ويمكنك ضبط التأثير.</span></p>
+        </div>
+        <div class="glass-lab reveal">
+          <div class="glass-panel">
+            <span class="orb-sm" aria-hidden="true"></span>
+            <div><b><span class="en">Clear glass</span><span class="ar">زجاج صافٍ</span></b><small><span class="en">Low diffusion, strong backdrop sampling.</span><span class="ar">انتشار منخفض مع إظهار واضح للخلفية.</span></small></div>
+          </div>
+          <div class="glass-panel">
+            <span class="orb-sm" aria-hidden="true"></span>
+            <div><b><span class="en">Tinted glass</span><span class="ar">زجاج ملوّن</span></b><small><span class="en">Glass Diffusion shifts from Clear to Tinted.</span><span class="ar">تنقل كثافة الزجاج بين الصافي والملوّن.</span></small></div>
+          </div>
+          <div class="glass-panel">
+            <span class="orb-sm" aria-hidden="true"></span>
+            <div><b><span class="en">Adaptive surfaces</span><span class="ar">أسطح متكيفة</span></b><small><span class="en">Each surface resolves light or dark from its backdrop.</span><span class="ar">يحدّد كل سطح نمطه الفاتح أو الداكن حسب الخلفية.</span></small></div>
+          </div>
+        </div>
+        <div class="hero-meta" style="justify-content:center;margin-top:26px">
+          <span class="pill"><span class="en">Liquid Glass on / off</span><span class="ar">تشغيل / إيقاف الزجاج السائل</span></span>
+          <span class="pill"><span class="en">Reduce Transparency</span><span class="ar">تقليل الشفافية</span></span>
+          <span class="pill"><span class="en">Adaptive Appearance</span><span class="ar">ألوان متكيفة مع الخلفية</span></span>
+          <span class="pill"><span class="en">Glass Diffusion &amp; Blur sliders</span><span class="ar">منزلقا كثافة الزجاج والتمويه</span></span>
+          <span class="pill"><span class="en">Reduce Motion</span><span class="ar">تقليل الحركة</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSONALIZATION & THEMES -->
+    <section id="themes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="en">Personalization &amp; Themes</span><span class="ar">التخصيص والسمات</span></span>
+          <h2><span class="en">Four moods, <span class="grad">one glass.</span></span><span class="ar">أربع سمات، <span class="grad">وزجاج واحد.</span></span></h2>
+          <p><span class="en">Appearance &amp; Themes now has its own page: theme preset, light/dark mode, dynamic album colors, glass controls, motion, language, RTL and navigation layout.</span><span class="ar">أصبح لـ«المظهر والسمات» صفحة مستقلة: سمة التطبيق، والنمط الفاتح والداكن، وألوان الألبوم الديناميكية، وأدوات الزجاج، والحركة، واللغة، والاتجاه، وتخطيط شريط التنقل.</span></p>
+        </div>
+        <div class="theme-grid">
+          <div class="glass theme-card reveal">
+            <div class="theme-swatch emerald" aria-hidden="true"></div>
+            <div><b><span class="en">Emerald</span><span class="ar">زمردي</span></b><small><span class="en">Default · fresh green glass</span><span class="ar">الافتراضية · زجاج أخضر منعش</span></small></div>
+          </div>
+          <div class="glass theme-card reveal" style="--d:70ms">
+            <div class="theme-swatch midnight" aria-hidden="true"></div>
+            <div><b><span class="en">Midnight</span><span class="ar">منتصف الليل</span></b><small><span class="en">Deep blue, calm contrast</span><span class="ar">أزرق عميق بتباين هادئ</span></small></div>
+          </div>
+          <div class="glass theme-card reveal" style="--d:140ms">
+            <div class="theme-swatch frost" aria-hidden="true"></div>
+            <div><b><span class="en">Frost</span><span class="ar">صقيعي</span></b><small><span class="en">Icy cyan glass</span><span class="ar">زجاج سماوي بارد</span></small></div>
+          </div>
+          <div class="glass theme-card reveal" style="--d:210ms">
+            <div class="theme-swatch rose" aria-hidden="true"></div>
+            <div><b><span class="en">Rose</span><span class="ar">وردي</span></b><small><span class="en">Warm pink glow</span><span class="ar">توهّج وردي دافئ</span></small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGETS -->
+    <section id="widgets">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="en">Home Screen Widgets</span><span class="ar">ويدجت الشاشة الرئيسية</span></span>
+          <h2><span class="en">Control playback <span class="grad">from the home screen.</span></span><span class="ar">تحكّم بالتشغيل <span class="grad">من الشاشة الرئيسية.</span></span></h2>
+          <p><span class="en">Three real widget sizes ship with the app. They follow your theme, or the cover palette when Dynamic Album Colors is on.</span><span class="ar">يأتي التطبيق بثلاثة أحجام ويدجت حقيقية. تتبع سمتك، أو ألوان الغلاف عند تفعيل ألوان الألبوم الديناميكية.</span></p>
+        </div>
+        <div class="widgets-stage reveal">
+          <div>
+            <div class="widget lg">
+              <div class="w-top">
+                <div class="w-art"></div>
+                <div class="w-meta"><b>Midnight Glass</b><small>Glasmio Demo · Liquid Glass Sessions</small></div>
+                <span class="p-icon-btn" aria-hidden="true"><svg><use href="#i-heart"/></svg></span>
+              </div>
+              <div class="w-progress"><i></i></div>
+              <div class="w-controls">
+                <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-shuffle"/></svg>
+                <svg style="width:17px;height:17px" aria-hidden="true"><use href="#i-prev"/></svg>
+                <span class="w-play"><svg aria-hidden="true"><use href="#i-pause"/></svg></span>
+                <svg style="width:17px;height:17px" aria-hidden="true"><use href="#i-next"/></svg>
+                <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-repeat"/></svg>
+              </div>
+            </div>
+            <div class="w-label"><span class="en">Glasmio Large — full player with shuffle, seek bar and repeat</span><span class="ar">Glasmio Large — مشغل كامل مع العشوائي وشريط التقدم والتكرار</span></div>
+          </div>
+          <div>
+            <div class="widget">
+              <div class="w-top">
+                <div class="w-art rose"></div>
+                <div class="w-meta"><b>Rose Horizon</b><small>Glasmio Demo</small></div>
+              </div>
+              <div class="w-progress"><i style="width:56%"></i></div>
+              <div class="w-controls">
+                <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-prev"/></svg>
+                <span class="w-play"><svg aria-hidden="true"><use href="#i-play"/></svg></span>
+                <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-next"/></svg>
+              </div>
+            </div>
+            <div class="w-label"><span class="en">Glasmio Medium — cover, track info, progress and controls</span><span class="ar">Glasmio Medium — الغلاف ومعلومات الأغنية والتقدم وأزرار التحكم</span></div>
+          </div>
+          <div>
+            <div class="widget sm">
+              <div class="w-art" aria-hidden="true"></div>
+              <div class="w-controls">
+                <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-prev"/></svg>
+                <span class="w-play"><svg aria-hidden="true"><use href="#i-pause"/></svg></span>
+                <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-next"/></svg>
+              </div>
+            </div>
+            <div class="w-label"><span class="en">Glasmio Small — cover, title, artist and controls</span><span class="ar">Glasmio Small — الغلاف والعنوان والفنان وأزرار التشغيل</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREENSHOTS GALLERY -->
+    <section id="gallery">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="en">Screens Gallery</span><span class="ar">معرض الواجهات</span></span>
+          <h2><span class="en">Every screen, <span class="grad">in glass.</span></span><span class="ar">كل الشاشات، <span class="grad">بزجاج سائل.</span></span></h2>
+          <p><span class="en">Home, player, library, the new sectioned settings, Appearance &amp; Themes and Update Center.</span><span class="ar">الرئيسية، والمشغل، والمكتبة، والإعدادات المنظمة الجديدة، وصفحة المظهر والسمات، ومركز التحديثات.</span></p>
+        </div>
+        <div class="gallery">
+          <!-- Home -->
+          <figure class="gallery-card reveal">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                <div class="p-top"><div class="p-title">Home</div><span class="p-icon-btn"><svg><use href="#i-search"/></svg></span></div>
+                <div class="p-body">
+                  <div><div style="font-size:15px;font-weight:750">Good evening</div><div style="font-size:8.5px;color:rgba(244,247,251,.6)">Your local music, in Liquid Glass.</div></div>
+                  <div class="p-hint">Recently Played</div>
+                  <div class="p-cards">
+                    <div class="p-track"><div class="p-cover teal"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Midnight Glass</b><small>Local library</small></div></div>
+                    <div class="p-track"><div class="p-cover rose"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Rose Horizon</b><small>Local library</small></div></div>
+                    <div class="p-track"><div class="p-cover blue"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Frostlight</b><small>Local library</small></div></div>
+                    <div class="p-track"><div class="p-cover gold"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Emerald Echo</b><small>Local library</small></div></div>
+                  </div>
+                  <div class="p-hint">Albums</div>
+                  <div style="display:flex;gap:8px">
+                    <div class="p-cover violet" style="width:58px;height:58px;border-radius:12px"><svg><use href="#i-note"/></svg></div>
+                    <div class="p-cover ink" style="width:58px;height:58px;border-radius:12px"><svg><use href="#i-note"/></svg></div>
+                    <div class="p-cover teal" style="width:58px;height:58px;border-radius:12px"><svg><use href="#i-note"/></svg></div>
+                    <div class="p-cover rose" style="width:58px;height:58px;border-radius:12px"><svg><use href="#i-note"/></svg></div>
+                  </div>
+                </div>
+                <div class="p-mini"><div class="p-cover teal"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Midnight Glass</b><small>Glasmio Demo</small></div><svg><use href="#i-pause"/></svg><svg><use href="#i-next"/></svg></div>
+                <div class="p-tabbar">
+                  <span class="on"><svg><use href="#i-home"/></svg>Home</span>
+                  <span><svg><use href="#i-library"/></svg>Library</span>
+                  <span><svg><use href="#i-list"/></svg>Playlists</span>
+                  <span><svg><use href="#i-heart"/></svg>Favorites</span>
+                  <span><svg><use href="#i-gear"/></svg>Settings</span>
+                  <span class="search"><svg style="width:14px;height:14px"><use href="#i-search"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Home</span><span class="ar">الرئيسية</span></b><span class="en">Greeting, recently played, albums, mini player</span><span class="ar">تحية، شُغّلت مؤخراً، ألبومات، مشغل مصغّر</span></figcaption>
+          </figure>
+
+          <!-- Now Playing -->
+          <figure class="gallery-card reveal" style="--d:80ms">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="np-screen">
+                  <div class="p-status" style="padding:14px 2px 2px"><span>9:41</span><span>●●●</span></div>
+                  <div class="np-top">
+                    <span class="p-icon-btn"><svg><use href="#i-chev-down"/></svg></span>
+                    <div class="p-card" style="display:flex;padding:3px;border-radius:999px;font-size:8.5px;font-weight:700"><span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2)">Player</span><span style="padding:3px 10px;border-radius:999px;opacity:.6">Lyrics</span></div>
+                    <span class="p-icon-btn"><svg><use href="#i-more"/></svg></span>
+                  </div>
+                  <div class="np-art" style="width:78%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), transparent 18%), radial-gradient(circle at 58% 56%, #fbbf24 0%, #f472b6 32%, #7c3aed 60%, #0b1020 84%);"><span class="shine"></span><span class="disc"></span></div>
+                  <div class="np-info"><b>Rose Horizon</b><small>Glasmio Demo · Liquid Glass Sessions</small></div>
+                  <div class="np-progress"><div class="np-bar"><i style="width:71%"></i></div><div class="np-times"><span>1:52</span><span>2:38</span></div></div>
+                  <div class="np-controls">
+                    <span><svg><use href="#i-shuffle"/></svg></span>
+                    <span><svg><use href="#i-prev"/></svg></span>
+                    <span class="main"><svg><use href="#i-pause"/></svg></span>
+                    <span><svg><use href="#i-next"/></svg></span>
+                    <span><svg><use href="#i-repeat"/></svg></span>
+                  </div>
+                  <div class="np-bottom"><span><svg><use href="#i-queue"/></svg>Queue</span><span><svg><use href="#i-heart"/></svg>Favorite</span><span><svg><use href="#i-volume"/></svg>Audio</span></div>
+                </div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Now Playing</span><span class="ar">شاشة التشغيل</span></b><span class="en">Dynamic colors, glass controls, lyrics tab</span><span class="ar">ألوان ديناميكية، عناصر زجاجية، تبويب الكلمات</span></figcaption>
+          </figure>
+
+          <!-- Library -->
+          <figure class="gallery-card reveal" style="--d:160ms">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                <div class="p-top"><div class="p-title">Library</div><span class="p-icon-btn"><svg><use href="#i-search"/></svg></span></div>
+                <div class="p-body">
+                  <div style="display:flex;gap:6px;font-size:8.5px;font-weight:650">
+                    <span class="p-badge" style="background:rgba(255,255,255,.16);color:#fff;padding:4px 9px">All Songs</span>
+                    <span class="p-badge" style="background:rgba(255,255,255,.06);color:rgba(244,247,251,.6);padding:4px 9px">Albums</span>
+                    <span class="p-badge" style="background:rgba(255,255,255,.06);color:rgba(244,247,251,.6);padding:4px 9px">Artists</span>
+                    <span class="p-badge" style="background:rgba(255,255,255,.06);color:rgba(244,247,251,.6);padding:4px 9px">Folders</span>
+                  </div>
+                  <div class="p-card">
+                    <div class="p-row"><div class="p-cover teal" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Midnight Glass</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">3:18</small></div>
+                    <div class="p-row"><div class="p-cover rose" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Rose Horizon</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">2:38</small></div>
+                    <div class="p-row"><div class="p-cover blue" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Frostlight</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">3:22</small></div>
+                    <div class="p-row"><div class="p-cover gold" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Emerald Echo</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">2:55</small></div>
+                    <div class="p-row"><div class="p-cover violet" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Violet Drift</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">4:06</small></div>
+                    <div class="p-row"><div class="p-cover ink" style="width:30px;height:30px;border-radius:8px;flex:none"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Night Train</b><small>Liquid Glass Sessions</small></div><small style="opacity:.5">3:40</small></div>
+                  </div>
+                </div>
+                <div class="p-mini"><div class="p-cover rose"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Rose Horizon</b><small>Glasmio Demo</small></div><svg><use href="#i-pause"/></svg><svg><use href="#i-next"/></svg></div>
+                <div class="p-tabbar"><span><svg><use href="#i-home"/></svg>Home</span><span class="on"><svg><use href="#i-library"/></svg>Library</span><span><svg><use href="#i-list"/></svg>Playlists</span><span><svg><use href="#i-heart"/></svg>Favorites</span><span><svg><use href="#i-gear"/></svg>Settings</span><span class="search"><svg style="width:14px;height:14px"><use href="#i-search"/></svg></span></div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Library</span><span class="ar">المكتبة</span></b><span class="en">Songs, albums, artists, folders, genres, sorting</span><span class="ar">أغانٍ وألبومات وفنانون ومجلدات وأنواع وترتيب</span></figcaption>
+          </figure>
+
+          <!-- Settings (redesigned) -->
+          <figure class="gallery-card reveal">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                <div class="p-top"><div class="p-title">Settings</div><span class="p-icon-btn"><svg><use href="#i-gear"/></svg></span></div>
+                <div class="p-body" style="gap:6px">
+                  <div class="p-card">
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-palette"/></svg></span><div class="p-txt"><b>Appearance &amp; Themes</b><small>Theme, glass, motion, language</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-photo"/></svg></span><div class="p-txt"><b>App Icon Studio</b><small>Ready icons or a gallery photo</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-download"/></svg></span><div class="p-txt"><b>Update Center</b><small>Channel, checks and downloads</small></div><span class="p-badge">Update</span><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-wave"/></svg></span><div class="p-txt"><b>Audio Settings</b><small>Equalizer and bass boost</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-play"/></svg></span><div class="p-txt"><b>Playback Settings</b><small>Autoplay, shuffle, speed, sleep</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-list"/></svg></span><div class="p-txt"><b>Library &amp; Song Display</b><small>Rescan, folders, song size</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-grid"/></svg></span><div class="p-txt"><b>Home Screen Widgets</b><small>Sizes and how to add them</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-lock"/></svg></span><div class="p-txt"><b>Lock Screen</b><small>Controls and notifications</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-text"/></svg></span><div class="p-txt"><b>Lyrics</b><small>Embedded, LRC and import</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-folder"/></svg></span><div class="p-txt"><b>Storage &amp; Permissions</b><small>Permissions, cache, diagnostics</small></div><span class="p-chev">›</span></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-info"/></svg></span><div class="p-txt"><b>About Glasmio</b><small>App info and version</small></div><span class="p-chev">›</span></div>
+                  </div>
+                  <div style="text-align:center;font-size:8px;color:rgba(244,247,251,.45)">Changes are saved automatically.</div>
+                </div>
+                <div class="p-tabbar"><span><svg><use href="#i-home"/></svg>Home</span><span><svg><use href="#i-library"/></svg>Library</span><span><svg><use href="#i-list"/></svg>Playlists</span><span><svg><use href="#i-heart"/></svg>Favorites</span><span class="on"><svg><use href="#i-gear"/></svg>Settings</span><span class="search"><svg style="width:14px;height:14px"><use href="#i-search"/></svg></span></div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Settings</span><span class="ar">الإعدادات</span></b><span class="en">11 sections, each opens its own page</span><span class="ar">11 قسماً، كل قسم يفتح صفحة مستقلة</span></figcaption>
+          </figure>
+
+          <!-- Appearance & Themes -->
+          <figure class="gallery-card reveal" style="--d:80ms">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                <div class="p-top"><span class="p-icon-btn"><svg><use href="#i-chev"/></svg></span><div class="p-title" style="font-size:15px">Appearance &amp; Themes</div><span style="width:32px"></span></div>
+                <div class="p-body" style="gap:7px">
+                  <div class="p-hint">Theme</div>
+                  <div class="p-card">
+                    <div class="p-row"><div class="p-txt"><b>App Theme</b><small>Sets base colors and glass tint</small></div><small style="color:#6ee7b7;font-weight:650">Emerald</small><span class="p-chev">›</span></div>
+                    <div class="p-row" style="display:block">
+                      <div class="p-txt" style="margin-bottom:6px"><b>Theme</b></div>
+                      <div class="p-card" style="display:flex;padding:2px;border-radius:999px;font-size:8.5px;font-weight:650;text-align:center"><span style="flex:1;padding:4px">System</span><span style="flex:1;padding:4px;border-radius:999px;background:rgba(255,255,255,.22)">Light</span><span style="flex:1;padding:4px">Dark</span></div>
+                    </div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-palette"/></svg></span><div class="p-txt"><b>Dynamic Album Colors</b><small>Player and widgets follow cover art</small></div><span class="p-badge" style="background:rgba(52,211,153,.25)">ON</span></div>
+                  </div>
+                  <div class="p-hint">Appearance</div>
+                  <div class="p-card">
+                    <div class="p-row"><div class="p-txt"><b>Liquid Glass</b><small>Optical refraction and transparency</small></div><span class="p-badge" style="background:rgba(52,211,153,.25)">ON</span></div>
+                    <div class="p-row"><div class="p-txt"><b>Reduce Transparency</b><small>More opaque, readable surfaces</small></div><span class="p-badge" style="background:rgba(255,255,255,.1);color:rgba(244,247,251,.6)">OFF</span></div>
+                    <div class="p-row"><div class="p-txt"><b>Glass Diffusion</b><small>From Clear to Tinted · 50%</small></div></div>
+                    <div class="p-row" style="padding-top:0"><div style="flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.16)"><div style="width:50%;height:100%;border-radius:99px;background:linear-gradient(90deg,#6ee7b7,#fff)"></div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Appearance &amp; Themes</span><span class="ar">المظهر والسمات</span></b><span class="en">Theme preset, mode, glass switches and sliders</span><span class="ar">سمة التطبيق، النمط، مفاتيح الزجاج والمنزلقات</span></figcaption>
+          </figure>
+
+          <!-- Update Center -->
+          <figure class="gallery-card reveal" style="--d:160ms">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                <div class="p-top"><span class="p-icon-btn"><svg><use href="#i-chev"/></svg></span><div class="p-title" style="font-size:15px">Update Center</div><span style="width:32px"></span></div>
+                <div class="p-body" style="gap:7px">
+                  <div class="p-hint">Update Channel</div>
+                  <div class="p-card">
+                    <div class="p-row" style="display:block">
+                      <div class="p-txt" style="margin-bottom:6px"><b>Update Channel</b><small>Stable releases are for daily use</small></div>
+                      <div class="p-card" style="display:flex;padding:2px;border-radius:999px;font-size:8.5px;font-weight:650;text-align:center"><span style="flex:1;padding:4px;border-radius:999px;background:rgba(255,255,255,.22)">Stable</span><span style="flex:1;padding:4px">Beta</span></div>
+                    </div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-info"/></svg></span><div class="p-txt"><b>Version</b></div><small style="opacity:.65">1.1.0</small></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-clock"/></svg></span><div class="p-txt"><b>Last Check</b><small>Today</small></div></div>
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-refresh"/></svg></span><div class="p-txt"><b>Check for Updates</b></div><span class="p-chev">›</span></div>
+                  </div>
+                  <div class="p-hint">New Version Available</div>
+                  <div class="p-card">
+                    <div class="p-row"><span class="p-ico"><svg><use href="#i-download"/></svg></span><div class="p-txt"><b>Stable release · v1.1.1</b><small>82.4 MB · Changelog included</small></div></div>
+                    <div class="p-row" style="padding-top:0"><div class="p-txt"><small style="white-space:normal;line-height:1.45">• Faster library scan<br>• New glass sliders<br>• Fixed widget progress</small></div></div>
+                  </div>
+                  <div class="p-card" style="text-align:center;padding:10px;font-weight:700;font-size:10px;background:linear-gradient(135deg,#7ff0c8,#34d399 55%,#38bdf8);color:#03130e;border:none">Download Update</div>
+                  <div style="text-align:center;font-size:8px;color:rgba(244,247,251,.45)">Switching channels never installs an older version.</div>
+                </div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Update Center</span><span class="ar">مركز التحديثات</span></b><span class="en">Stable / Beta, version info, changelog, install</span><span class="ar">Stable / Beta، معلومات الإصدار، سجل التغييرات، التثبيت</span></figcaption>
+          </figure>
+        </div>
+        <p class="gallery-note"><span class="en">The phone screens above are interface previews rebuilt from the app's real Compose layouts, strings and theme colors. Track names are sample content for illustration.</span><span class="ar">شاشات الهواتف أعلاه معاينات للواجهة مبنية من تخطيطات التطبيق الحقيقية ونصوصه وألوانه. أسماء الأغاني محتوى تجريبي للتوضيح.</span></p>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="download">
+      <div class="wrap">
+        <div class="glass download-card reveal">
+          <div>
+            <span class="eyebrow"><span class="en">Download</span><span class="ar">التنزيل</span></span>
+            <h2 style="font-size:clamp(1.9rem,3.6vw,2.8rem);margin-top:12px"><span class="en">Get the latest <span class="grad">stable build.</span></span><span class="ar">احصل على أحدث <span class="grad">إصدار مستقر.</span></span></h2>
+            <p class="lead" style="margin-top:12px"><span class="en">Downloads come directly from this project's GitHub Releases. No third-party mirrors.</span><span class="ar">التنزيلات تأتي مباشرة من GitHub Releases لهذا المشروع. بدون روابط خارجية.</span></p>
+            <div class="download-actions" style="margin-top:22px">
+              <a class="btn btn-primary" id="downloadStable2" href="https://github.com/mhamad-code/Glasmio-Music/releases/latest">
+                <svg aria-hidden="true"><use href="#i-download"/></svg>
+                <span class="en">Download Latest Stable</span><span class="ar">تنزيل أحدث إصدار مستقر</span>
+              </a>
+              <a class="btn btn-glass" href="https://github.com/mhamad-code/Glasmio-Music/releases" target="_blank" rel="noopener">
+                <svg aria-hidden="true"><use href="#i-github"/></svg>
+                <span class="en">All Releases</span><span class="ar">كل الإصدارات</span>
+              </a>
+            </div>
+            <p class="beta-line" id="betaLine" hidden><span class="en">Want early builds? </span><span class="ar">تريد الإصدارات التجريبية؟ </span><a id="downloadBeta" href="https://github.com/mhamad-code/Glasmio-Music/releases"><span class="en">Download the latest Beta (may contain bugs)</span><span class="ar">تنزيل أحدث إصدار Beta (قد يحتوي أخطاء)</span></a></p>
+            <p class="download-note"><span class="en">Android asks you to allow installs from your browser or file manager the first time. The app verifies the package name, version and signing certificate before opening the installer.</span><span class="ar">يطلب أندرويد السماح بالتثبيت من المتصفح أو مدير الملفات في المرة الأولى. يتحقق التطبيق من اسم الحزمة والإصدار وتوقيع الملف قبل فتح المثبّت.</span></p>
+          </div>
+          <div>
+            <div class="release-meta">
+              <div class="glass-soft"><small><span class="en">Latest Stable</span><span class="ar">أحدث Stable</span></small><b id="stableVersion">—</b></div>
+              <div class="glass-soft"><small><span class="en">APK Size</span><span class="ar">حجم APK</span></small><b id="stableSize">—</b></div>
+              <div class="glass-soft"><small><span class="en">Published</span><span class="ar">تاريخ النشر</span></small><b id="stableDate">—</b></div>
+            </div>
+            <div class="glass-soft" style="padding:18px">
+              <small style="display:block;color:var(--faint);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px"><span class="en">Release Notes</span><span class="ar">ملاحظات الإصدار</span></small>
+              <div id="stableNotes" style="font-size:.86rem;color:var(--muted);white-space:pre-line;max-height:150px;overflow:auto"><span class="en">Release notes load from the latest GitHub stable release.</span><span class="ar">تُحمّل ملاحظات الإصدار من أحدث إصدار مستقر على GitHub.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GITHUB -->
+    <section id="github">
+      <div class="wrap">
+        <div class="glass repo-card reveal">
+          <div class="repo-main">
+            <div class="repo-ico"><svg aria-hidden="true"><use href="#i-github"/></svg></div>
+            <div>
+              <b>mhamad-code/Glasmio-Music</b>
+              <small><span class="en">Source code · GitHub Releases · Actions · Remote Config · Landing page</span><span class="ar">الكود المصدري · الإصدارات · Actions · الإعدادات عن بُعد · صفحة الهبوط</span></small>
+            </div>
+          </div>
+          <div class="repo-links">
+            <a class="btn btn-glass" href="https://github.com/mhamad-code/Glasmio-Music" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="en">Repository</span><span class="ar">المستودع</span></a>
+            <a class="btn btn-glass" href="https://github.com/mhamad-code/Glasmio-Music/releases" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-download"/></svg><span class="en">Releases</span><span class="ar">الإصدارات</span></a>
+            <a class="btn btn-glass" href="https://github.com/mhamad-code/Glasmio-Music/actions" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-check"/></svg><span class="en">Actions</span><span class="ar">البناء الآلي</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <a class="footer-brand" href="#top"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Glasmio Music</span></a>
+        <div class="footer-links">
+          <a href="#features"><span class="en">Features</span><span class="ar">الميزات</span></a>
+          <a href="#gallery"><span class="en">Screens</span><span class="ar">الواجهات</span></a>
+          <a href="#download"><span class="en">Download</span><span class="ar">التنزيل</span></a>
+          <a href="https://github.com/mhamad-code/Glasmio-Music" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/NEORUAA/Glasmio" target="_blank" rel="noopener">Glasmio UI Library</a>
+        </div>
+      </div>
+      <p class="footer-note"><span class="en">Glasmio Music is a local music player. The Liquid Glass interface is powered by the open-source Glasmio library by NEORUAA. Android is a trademark of Google LLC.</span><span class="ar">Glasmio Music مشغل موسيقى محلي. واجهة Liquid Glass مبنية على مكتبة Glasmio مفتوحة المصدر من NEORUAA. Android علامة تجارية لشركة Google LLC.</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

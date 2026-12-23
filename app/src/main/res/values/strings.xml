@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Glasmio Music</string>
+    <string name="widget_small_label">Glasmio Small</string>
+    <string name="widget_medium_label">Glasmio Medium</string>
+    <string name="widget_large_label">Glasmio Large</string>
+    <string name="widget_small_desc">Cover, title, artist and playback controls.</string>
+    <string name="widget_medium_desc">Cover, track info, progress and controls.</string>
+    <string name="widget_large_desc">Full player with shuffle, seek bar and repeat.</string>
+    <string name="widget_idle_title">Glasmio Music</string>
+    <string name="widget_idle_subtitle">Tap to open and play</string>
+</resources>
