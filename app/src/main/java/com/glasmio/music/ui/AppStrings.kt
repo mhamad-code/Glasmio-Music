@@ -68,7 +68,8 @@ class AppStrings(val arabic: Boolean, private val overrides: Map<String, String>
     val greetingMorning = t("صباح الخير", "Good morning")
     val greetingAfternoon = t("مساء الخير", "Good afternoon")
     val greetingEvening = t("مساء الخير", "Good evening")
-    val homeTagline = overrides["home_tagline"] ?: t("موسيقاك المحلية، بتصميم زجاجي سائل.", "Your local music, in Liquid Glass.")
+    val homeTagline = overrides[if (arabic) "home_tagline_ar" else "home_tagline"]
+        ?: t("موسيقاك المحلية، بتصميم زجاجي سائل.", "Your local music, in Liquid Glass.")
     val recentlyPlayed = t("شُغّلت مؤخراً", "Recently Played")
     val recentlyAdded = t("أُضيفت مؤخراً", "Recently Added")
     val mostPlayed = t("الأكثر تشغيلاً", "Most Played")
@@ -231,7 +232,8 @@ class AppStrings(val arabic: Boolean, private val overrides: Map<String, String>
     val sleepEndOfTrackActive = t("سيتوقف التشغيل بعد الأغنية الحالية", "Playback stops at the end of this song")
     val appInfo = t("معلومات التطبيق", "About")
     val version = t("الإصدار", "Version")
-    val aboutDesc = overrides["about_description"] ?: t("مشغل موسيقى محلي مبني بـ Kotlin وJetpack Compose ومكتبة Glasmio لواجهات Liquid Glass.", "A local music player built with Kotlin, Jetpack Compose and the Glasmio Liquid Glass UI library.")
+    val aboutDesc = overrides[if (arabic) "about_description_ar" else "about_description"]
+        ?: t("مشغل موسيقى محلي مبني بـ Kotlin وJetpack Compose ومكتبة Glasmio لواجهات Liquid Glass.", "A local music player built with Kotlin, Jetpack Compose and the Glasmio Liquid Glass UI library.")
     val uiLibrary = t("مكتبة الواجهة", "UI Library")
     val diagnostics = t("الأداء والتشخيص", "Performance & Diagnostics")
     val indexedTracks = t("الأغاني المفهرسة", "Indexed Tracks")

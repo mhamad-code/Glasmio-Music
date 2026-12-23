@@ -917,7 +917,7 @@ private fun LyricsSettingsPage(strings: AppStrings, onBack: () -> Unit, bottomPa
                 )
                 GlasmioListRow(
                     title = strings.lyricsSidecar,
-                    systemName = "doc.text",
+                    systemName = "music.note",
                 )
                 GlasmioListRow(
                     title = strings.lyricsImportedSource,

@@ -79,7 +79,7 @@ fun UpdateCenterContent(
             )
             GlasmioListRow(
                 title = strings.updateLastCheck,
-                subtitle = state.lastCheckedAt?.let { formatTimestamp(it) } ?: strings.updateNeverChecked,
+                subtitle = state.lastCheckedAt?.let { formatTimestamp(context, it) } ?: strings.updateNeverChecked,
                 systemName = "arrow.clockwise",
             )
             GlasmioListRow(
@@ -219,9 +219,11 @@ private fun formatBytes(bytes: Long): String = when {
     else -> "%d KB".format(Locale.US, (bytes / 1024L).coerceAtLeast(1L))
 }
 
-private fun formatTimestamp(millis: Long): String =
-    runCatching { android.text.format.DateFormat.getMediumDateFormat(null).format(Date(millis)) + " " + android.text.format.DateFormat.getTimeFormat(null).format(Date(millis)) }
-        .getOrDefault(Date(millis).toString())
+private fun formatTimestamp(context: android.content.Context, millis: Long): String =
+    runCatching {
+        android.text.format.DateFormat.getMediumDateFormat(context).format(Date(millis)) + " " +
+            android.text.format.DateFormat.getTimeFormat(context).format(Date(millis))
+    }.getOrDefault(Date(millis).toString())
 
 private fun formatIsoDate(iso: String?): String {
     if (iso.isNullOrBlank()) return "—"

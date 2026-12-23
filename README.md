@@ -116,7 +116,7 @@ File: [`config/remote-config.json`](config/remote-config.json), fetched from
 - `sections`: reorder or hide existing settings sections. IDs are the Section IDs in the table above.
 - `features`: toggle built-in features: `lyrics` (hides the Lyrics tab in Now Playing) and `sleep_timer`
   (hides the Sleep Timer row in Playback Settings).
-- `texts`: overrides a small set of UI copy: `home_tagline`, `about_description`.
+- `texts`: overrides a small set of UI copy. English keys: `home_tagline`, `about_description`; Arabic keys: `home_tagline_ar`, `about_description_ar`. Missing language keys fall back to the built-in localized text.
 - `defaultTheme`: `Emerald` | `Midnight` | `Frost` | `Rose`. It applies only until the user picks a theme in
   Appearance & Themes (`themeUserSet` flag).
 - **It is UI configuration only.** It cannot add code, screens or new features. New behaviour needs a new APK.
