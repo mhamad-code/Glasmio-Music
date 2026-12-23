@@ -9,7 +9,7 @@
   },
   "texts": {
     "home_tagline": "Your local music, in Liquid Glass.",
-    "home_tagline_ar": "موسيقاك المحلية، بتصميم زجاجي سائل.",
+    "home_tagline_ar": "محمد المحلية، بتصميم زجاجي سائل.",
     "about_description": "A local music player built with Kotlin, Jetpack Compose and the Glasmio Liquid Glass UI library.",
     "about_description_ar": "مشغل موسيقى محلي مبني بـ Kotlin وJetpack Compose ومكتبة Glasmio لواجهات Liquid Glass."
   },
