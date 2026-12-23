@@ -78,7 +78,9 @@ import com.glasmio.music.ui.theme.AppBackground
 import com.glasmio.music.ui.theme.DarkAccent
 import com.glasmio.music.ui.theme.LightAccent
 import com.glasmio.music.ui.theme.LocalArtworkRepository
+import com.glasmio.music.ui.theme.LocalDesignSystem
 import com.glasmio.music.ui.theme.LocalMusicViewModel
+import com.glasmio.music.ui.theme.designEasing
 import com.glasmio.music.ui.theme.MusicTheme
 import com.glasmio.music.ui.theme.resolveDarkTheme
 import com.kyant.capsule.ContinuousRoundedRectangle
@@ -154,7 +156,12 @@ fun MusicRoot(vm: MusicViewModel) {
         LocalMusicViewModel provides vm,
         LocalArtworkRepository provides vm.artworkRepository,
     ) {
-        MusicTheme(settings, textOverrides = remoteConfig.texts) {
+        MusicTheme(
+            settings = settings,
+            design = remoteConfig.design,
+            songDisplay = remoteConfig.songDisplay,
+            textOverrides = remoteConfig.texts,
+        ) {
             GlasmioBackdropHost(
                 modifier = Modifier.fillMaxSize(),
                 sampledContent = { AppBackground(dark, accent, settings.glassTheme) },
@@ -174,6 +181,7 @@ private fun AppOverlay(
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val reduceMotion = settings.reduceMotion || rememberSystemReduceMotion()
+    val designSystem = LocalDesignSystem.current
 
     var hasPermission by remember { mutableStateOf(hasAudioPermission(context)) }
     val permissions = remember {
@@ -315,7 +323,9 @@ private fun AppOverlay(
         } else {
             Crossfade(
                 targetState = selectedTab,
-                animationSpec = if (reduceMotion) tween(0) else tween(200),
+                animationSpec = if (reduceMotion || !designSystem.design.motion.fade) tween(0) else {
+                    designSystem.motionDurationMs.let { ms -> tween(ms, easing = designEasing(designSystem.design.motion.easing)) }
+                },
                 label = "main-tabs",
             ) { tab ->
                 when (tab) {
@@ -420,7 +430,7 @@ private fun AppOverlay(
                         modifier = Modifier.fillMaxWidth()
                             .padding(horizontal = horizontalMargin)
                             .glasmioNavigationScrollHint(scrollHint),
-                        detachTrailingItem = settings.separateNavItem,
+                        detachTrailingItem = settings.separateNavItem && designSystem.design.components.navigationBar != "compact",
                     )
                 }
             }
@@ -432,6 +442,9 @@ private fun AppOverlay(
                 playlists = playlists,
                 trackMap = trackMap,
                 favoriteIds = favoriteIds,
+                currentTrackId = currentTrack?.id,
+                isPlaying = playerState.isPlaying,
+                onFavoriteToggle = { track -> vm.toggleFavorite(track.id) },
                 onClose = { searchOpen = false },
                 onPlay = onPlay,
                 onOpenTrackMenu = { actionTrack = it },

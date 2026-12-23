@@ -29,6 +29,9 @@ import com.glasmio.music.data.ArtworkRepository
 import com.glasmio.music.data.GlassThemePreset
 import com.glasmio.music.data.ThemeMode
 import com.glasmio.music.data.Track
+import com.glasmio.music.design.DesignConfig
+import com.glasmio.music.design.GradientDirection
+import com.glasmio.music.design.SongDisplayConfig
 import com.glasmio.music.ui.AppStrings
 import com.glasmio.music.ui.LocalStrings
 import com.glasmio.music.ui.isArabicLanguage
@@ -36,6 +39,7 @@ import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.defaultGlassColors
 import io.github.neoruaa.glasmio.core.glasmioColorScheme
+import io.github.neoruaa.glasmio.core.glasmioTypography
 import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
 
 val LocalMusicViewModel = staticCompositionLocalOf<MusicViewModel> {
@@ -140,6 +144,8 @@ fun resolveDarkTheme(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode
 @Composable
 fun MusicTheme(
     settings: AppSettings,
+    design: DesignConfig = DesignConfig(),
+    songDisplay: SongDisplayConfig = SongDisplayConfig(),
     darkOverride: Boolean? = null,
     accentOverride: Color? = null,
     textOverrides: Map<String, String> = emptyMap(),
@@ -147,39 +153,73 @@ fun MusicTheme(
 ) {
     val systemDark = isSystemInDarkTheme()
     val dark = darkOverride ?: resolveDarkTheme(settings.themeMode, systemDark)
-    val accent = accentOverride ?: glassThemeAccent(settings.glassTheme, dark)
     val arabic = isArabicLanguage(settings.language)
     val strings = remember(arabic, textOverrides) { AppStrings(arabic, textOverrides) }
-    val colors = remember(dark, accent) { defaultGlassColors(dark, accent) }
-    val colorScheme = remember(dark, accent) { glasmioColorScheme(dark, accent) }
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val spacing = remember(screenWidthDp) { appSpacingForWidth(screenWidthDp) }
+
+    // Priority: system reduce-motion > user settings > Remote Config > local defaults.
     val systemReduceMotion = rememberSystemReduceMotion()
     val reduceMotion = settings.reduceMotion || systemReduceMotion
-    val frost = remember(settings.blurIntensity) { blurFrostRadius(settings.blurIntensity) }
+
+    val semantic = resolveDesignColors(design, dark, settings.glassTheme, settings.themeUserSet)
+    val accent = accentOverride ?: semantic.accent
+    val effectiveSemantic = if (accentOverride != null) {
+        semantic.copy(accent = accentOverride, active = accentOverride, selected = accentOverride)
+    } else semantic
+    val colors = remember(dark, effectiveSemantic) { defaultGlassColors(dark, effectiveSemantic.accent).withSemantic(effectiveSemantic) }
+    val colorScheme = remember(dark, effectiveSemantic.accent) { glasmioColorScheme(dark, effectiveSemantic.accent) }
+    val typography = remember(design.typography) { resolveTypography(design.typography) }
+    val shapes = remember(design.shapes) { resolveShapes(design) }
+    val dimensions = remember(design.shapes, design.spacing.buttonHeight, design.spacing.touchTarget) {
+        resolveDimensions(design)
+    }
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val spacing = remember(screenWidthDp, design.spacing) { appSpacingForDesign(design, screenWidthDp) }
+
+    // User values that differ from the local default win; otherwise Remote Config picks the material.
+    val userDiffusion = kotlin.math.abs(settings.glassDiffusion - 0.5f) > 0.01f
+    val diffusion = if (userDiffusion || settings.themeUserSet) settings.glassDiffusion else design.shapes.glassTransparency
+    val userBlur = kotlin.math.abs(settings.blurIntensity - 0.5f) > 0.01f
+    val frost = when {
+        userBlur || settings.themeUserSet -> blurFrostRadius(settings.blurIntensity)
+        kotlin.math.abs(design.shapes.blur - 0.5f) > 0.01f -> (design.shapes.blur * 10f).coerceIn(0.5f, 10f).dp
+        else -> null
+    }
     val appearance = remember(
         settings.liquidGlassEnabled,
         settings.reduceTransparency,
         settings.adaptiveColorScheme,
-        settings.glassDiffusion,
+        diffusion,
     ) {
         GlassAppearance(
             liquidGlassEnabled = settings.liquidGlassEnabled,
             reduceTransparency = settings.reduceTransparency,
             adaptiveColorScheme = settings.adaptiveColorScheme,
-            glassDiffusion = settings.glassDiffusion,
+            glassDiffusion = diffusion,
+        )
+    }
+    val resolvedDesign = remember(design, songDisplay, semantic, settings.songStylePreference, reduceMotion) {
+        ResolvedDesignSystem(
+            design = design,
+            songDisplay = songDisplay,
+            colors = effectiveSemantic,
+            songStylePreference = settings.songStylePreference,
+            reducedMotion = reduceMotion,
         )
     }
     GlasmioTheme(
         isDark = dark,
         colorScheme = colorScheme,
+        typography = typography,
         colors = colors,
         appearance = appearance,
+        dimensions = dimensions,
+        shapes = shapes,
     ) {
         GlasmioIconProvider {
             CompositionLocalProvider(
                 LocalStrings provides strings,
                 LocalAppSpacing provides spacing,
+                LocalDesignSystem provides resolvedDesign,
                 LocalReduceMotion provides reduceMotion,
                 LocalAnimationEffects provides settings.animationEffects,
                 LocalGlassFrost provides frost,
@@ -198,13 +238,17 @@ fun AppBackground(
     theme: GlassThemePreset = GlassThemePreset.Emerald,
     modifier: Modifier = Modifier,
 ) {
-    val base = ThemePresets.background(theme, dark)
-    val middle = lerp(base[1], accent, if (dark) 0.10f else 0.12f)
-    Box(
-        modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(base[0], middle, base[2]))
-        )
-    )
+    val semantic = LocalDesignSystem.current.colors
+    val top = semantic.backgroundTop
+    val mid = semantic.backgroundMid
+    val bottom = semantic.backgroundBottom
+    val brush = when (semantic.gradientDirection) {
+        GradientDirection.Vertical -> Brush.verticalGradient(listOf(top, mid, bottom))
+        GradientDirection.Horizontal -> Brush.horizontalGradient(listOf(top, mid, bottom))
+        GradientDirection.Diagonal -> Brush.linearGradient(listOf(top, mid, bottom))
+        GradientDirection.Radial -> Brush.radialGradient(listOf(top, mid, bottom))
+    }
+    Box(modifier.fillMaxSize().background(brush))
 }
 
 @Composable

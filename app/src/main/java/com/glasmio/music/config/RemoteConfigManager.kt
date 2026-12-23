@@ -3,6 +3,10 @@ package com.glasmio.music.config
 import android.content.Context
 import com.glasmio.music.BuildConfig
 import com.glasmio.music.data.GlassThemePreset
+import com.glasmio.music.design.DesignConfig
+import com.glasmio.music.design.DesignConfigParser
+import com.glasmio.music.design.DesignPresets
+import com.glasmio.music.design.SongDisplayConfig
 import com.glasmio.music.update.GitHubSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +22,12 @@ import java.util.concurrent.TimeUnit
 data class RemoteSection(val id: String, val visible: Boolean, val order: Int)
 
 /**
- * UI-only remote configuration. It can reorder/hide existing settings sections,
- * toggle built-in features, override a small set of texts and pick the default
- * theme. It never loads code or creates new screens.
+ * Remote configuration: UI-only data. It can reorder/hide existing settings
+ * sections, toggle built-in features, override a small set of texts, pick the
+ * default theme, and drive the design system (tokens, component variants,
+ * layout, motion) and song list appearance. It never loads code, scripts or
+ * creates new screens/components; JSON can only choose what already exists in
+ * [com.glasmio.music.design.DesignRegistry].
  */
 data class RemoteConfig(
     val configVersion: Int = 0,
@@ -30,6 +37,8 @@ data class RemoteConfig(
     val features: Map<String, Boolean> = emptyMap(),
     val texts: Map<String, String> = emptyMap(),
     val defaultTheme: GlassThemePreset? = null,
+    val design: DesignConfig = DesignPresets.liquidGlass(),
+    val songDisplay: SongDisplayConfig = SongDisplayConfig(),
 ) {
     fun featureEnabled(name: String, fallback: Boolean = true): Boolean = features[name] ?: fallback
 
@@ -101,6 +110,11 @@ data class RemoteConfig(
                         ?: return null
                 }
 
+                // Design tokens are sanitized field by field: invalid values
+                // fall back to the selected preset / local defaults.
+                val design = DesignConfigParser.parse(root)
+                val songDisplay = DesignConfigParser.parseSongDisplay(root)
+
                 RemoteConfig(
                     configVersion = version,
                     updatedAt = root.optString("updatedAt", "").takeIf { it.isNotBlank() },
@@ -109,6 +123,8 @@ data class RemoteConfig(
                     features = features,
                     texts = texts,
                     defaultTheme = theme,
+                    design = design,
+                    songDisplay = songDisplay,
                 )
             } catch (t: Throwable) {
                 null

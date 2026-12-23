@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,19 +30,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glasmio.music.MusicViewModel
 import com.glasmio.music.data.PlayStatEntity
 import com.glasmio.music.data.PlaylistSummary
-import com.glasmio.music.data.SongDisplaySize
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.AppStrings
 import com.glasmio.music.ui.LocalStrings
 import com.glasmio.music.ui.components.AlbumCard
 import com.glasmio.music.ui.components.ArtistCard
+import com.glasmio.music.ui.components.DesignCard
 import com.glasmio.music.ui.components.SectionHeader
-import com.glasmio.music.ui.components.SongListItem
+import com.glasmio.music.ui.components.SongListTokens
 import com.glasmio.music.ui.components.TrackArtwork
-import com.glasmio.music.ui.components.TrackCard
+import com.glasmio.music.ui.components.songList
+import com.glasmio.music.ui.components.songListTokens
 import com.glasmio.music.ui.components.trackAlbum
 import com.glasmio.music.ui.components.trackArtist
 import com.glasmio.music.ui.theme.LocalAppSpacing
+import com.glasmio.music.ui.theme.LocalDesignSystem
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -139,13 +140,18 @@ fun HomeScreen(
 ) {
     val strings = LocalStrings.current
     val spacing = LocalAppSpacing.current
+    val ds = LocalDesignSystem.current
     val scanState by vm.scanState.collectAsStateWithLifecycle()
     val currentTrack by vm.currentTrack.collectAsStateWithLifecycle()
     val playerState by vm.playerState.collectAsStateWithLifecycle()
-    val settings by vm.settings.collectAsStateWithLifecycle()
-    val sizeMode = settings.songDisplaySize
     val playingId = currentTrack?.id
     val isPlaying = playerState.isPlaying
+
+    // One token bundle per logical screen; all of them use the same renderer.
+    val recentTokens = ds.songListTokens("recently_played")
+    val addedTokens = ds.songListTokens("recently_added")
+    val mostTokens = ds.songListTokens("most_played")
+    val favoritesTokens = ds.songListTokens("favorites")
 
     val songSections = remember(tracks, stats, trackMap) {
         buildHomeSongSections(tracks, stats, trackMap)
@@ -163,7 +169,10 @@ fun HomeScreen(
                     album = trackAlbum(cover, strings),
                     artist = trackArtist(cover, strings),
                     cover = cover,
-                    tracks = list.sortedWith(compareBy<Track> { it.trackNumber.takeIf { n -> n > 0 } ?: Int.MAX_VALUE }.thenBy { it.title.lowercase() }),
+                    tracks = list.sortedWith(
+                        compareBy<Track> { it.trackNumber.takeIf { n -> n > 0 } ?: Int.MAX_VALUE }
+                            .thenBy { it.title.lowercase() },
+                    ),
                     latestAdded = list.maxOf { it.dateAddedSec },
                 )
             }
@@ -189,13 +198,16 @@ fun HomeScreen(
             .take(HOME_SECTION_LIMIT)
     }
 
+    // Remote Config controls section order and visibility.
+    val orderedSections = ds.homeSections.filter { it.visible }
+
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.statusBarsPadding()) {
             GlasmioTopBar(
                 title = strings.home,
                 actions = {
                     GlasmioIconButton(onClick = onOpenSearch) {
-                        SfIcon("magnifyingglass", strings.search, size = 20.dp)
+                        SfIcon("magnifyingglass", strings.search, size = ds.design.spacing.iconSize.dp)
                     }
                 },
             )
@@ -232,134 +244,134 @@ fun HomeScreen(
                 return@LazyColumn
             }
 
-            // 1. Recently Played → 2. Recently Added → 3. Most Played
-            homeTrackSection(
-                keyPrefix = "recently-played",
-                title = strings.recentlyPlayed,
-                tracks = recentlyPlayed,
-                emptyTitle = strings.nothingPlayedYet,
-                emptyHint = strings.nothingPlayedHint,
-                emptySymbol = "clock",
-                sizeMode = sizeMode,
-                strings = strings,
-                playingId = playingId,
-                isPlaying = isPlaying,
-                onPlay = onPlay,
-                onMenu = onOpenTrackMenu,
-            )
-            homeTrackSection(
-                keyPrefix = "recently-added",
-                title = strings.recentlyAdded,
-                tracks = recentlyAdded,
-                emptyTitle = strings.noMoreSongs,
-                emptyHint = strings.noSongsHint,
-                emptySymbol = "music.note.list",
-                sizeMode = sizeMode,
-                strings = strings,
-                playingId = playingId,
-                isPlaying = isPlaying,
-                onPlay = onPlay,
-                onMenu = onOpenTrackMenu,
-            )
-            homeTrackSection(
-                keyPrefix = "most-played",
-                title = strings.mostPlayed,
-                tracks = mostPlayed,
-                emptyTitle = strings.nothingPlayedYet,
-                emptyHint = strings.nothingPlayedHint,
-                emptySymbol = "chart.bar.fill",
-                sizeMode = sizeMode,
-                strings = strings,
-                playingId = playingId,
-                isPlaying = isPlaying,
-                onPlay = onPlay,
-                onMenu = onOpenTrackMenu,
-            )
-
-            // 4. Albums
-            item(key = "albums") {
-                SectionHeader(title = strings.albums)
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                    contentPadding = PaddingValues(vertical = 2.dp),
-                ) {
-                    items(albums, key = { "al-${it.key}" }) { group ->
-                        AlbumCard(
-                            album = group.album,
-                            artist = group.artist,
-                            coverTrack = group.cover,
-                            trackCount = group.tracks.size,
-                            strings = strings,
-                            onClick = { onOpenAlbum(group.cover.album, group.cover.artist) },
-                        )
-                    }
-                }
-            }
-
-            // 5. Artists
-            item(key = "artists") {
-                SectionHeader(title = strings.artists)
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                    contentPadding = PaddingValues(vertical = 2.dp),
-                ) {
-                    items(artists, key = { "ar-${it.key}" }) { group ->
-                        ArtistCard(
-                            artist = group.artist,
-                            coverTrack = group.cover,
-                            trackCount = group.tracks.size,
-                            strings = strings,
-                            onClick = { onOpenArtist(group.cover.artist) },
-                        )
-                    }
-                }
-            }
-
-            // 6. Playlists
-            item(key = "playlists") {
-                SectionHeader(title = strings.playlistsTitle)
-                if (playlists.isEmpty()) {
-                    HomeEmptyCard(strings.noPlaylists, strings.noPlaylistsHint, "music.note.list")
-                } else {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                        contentPadding = PaddingValues(vertical = 2.dp),
-                    ) {
-                        items(playlists.take(12), key = { "pl-home-${it.id}" }) { playlist ->
-                            val cover = playlist.trackIds.firstNotNullOfOrNull(trackMap::get)
-                            HomePlaylistCard(
-                                playlist = playlist,
-                                cover = cover,
-                                strings = strings,
-                                onClick = { onOpenPlaylist(playlist.id) },
-                            )
+            orderedSections.forEach { section ->
+                when (section.id) {
+                    "recently_played" -> homeTrackSection(
+                        keyPrefix = "recently-played",
+                        title = strings.recentlyPlayed,
+                        tracks = recentlyPlayed,
+                        emptyTitle = strings.nothingPlayedYet,
+                        emptyHint = strings.nothingPlayedHint,
+                        emptySymbol = "clock",
+                        tokens = recentTokens,
+                        strings = strings,
+                        playingId = playingId,
+                        isPlaying = isPlaying,
+                        favoriteIds = favoriteIds,
+                        onPlay = onPlay,
+                        onMenu = onOpenTrackMenu,
+                    )
+                    "recently_added" -> homeTrackSection(
+                        keyPrefix = "recently-added",
+                        title = strings.recentlyAdded,
+                        tracks = recentlyAdded,
+                        emptyTitle = strings.noMoreSongs,
+                        emptyHint = strings.noSongsHint,
+                        emptySymbol = "music.note.list",
+                        tokens = addedTokens,
+                        strings = strings,
+                        playingId = playingId,
+                        isPlaying = isPlaying,
+                        favoriteIds = favoriteIds,
+                        onPlay = onPlay,
+                        onMenu = onOpenTrackMenu,
+                    )
+                    "most_played" -> homeTrackSection(
+                        keyPrefix = "most-played",
+                        title = strings.mostPlayed,
+                        tracks = mostPlayed,
+                        emptyTitle = strings.nothingPlayedYet,
+                        emptyHint = strings.nothingPlayedHint,
+                        emptySymbol = "chart.bar.fill",
+                        tokens = mostTokens,
+                        strings = strings,
+                        playingId = playingId,
+                        isPlaying = isPlaying,
+                        favoriteIds = favoriteIds,
+                        onPlay = onPlay,
+                        onMenu = onOpenTrackMenu,
+                    )
+                    "albums" -> item(key = "albums") {
+                        SectionHeader(title = strings.albums)
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
+                            contentPadding = PaddingValues(vertical = 2.dp),
+                        ) {
+                            items(albums, key = { "al-${it.key}" }) { group ->
+                                AlbumCard(
+                                    album = group.album,
+                                    artist = group.artist,
+                                    coverTrack = group.cover,
+                                    trackCount = group.tracks.size,
+                                    strings = strings,
+                                    onClick = { onOpenAlbum(group.cover.album, group.cover.artist) },
+                                )
+                            }
                         }
                     }
+                    "artists" -> item(key = "artists") {
+                        SectionHeader(title = strings.artists)
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
+                            contentPadding = PaddingValues(vertical = 2.dp),
+                        ) {
+                            items(artists, key = { "ar-${it.key}" }) { group ->
+                                ArtistCard(
+                                    artist = group.artist,
+                                    coverTrack = group.cover,
+                                    trackCount = group.tracks.size,
+                                    strings = strings,
+                                    onClick = { onOpenArtist(group.cover.artist) },
+                                )
+                            }
+                        }
+                    }
+                    "playlists" -> item(key = "playlists") {
+                        SectionHeader(title = strings.playlistsTitle)
+                        if (playlists.isEmpty()) {
+                            HomeEmptyCard(strings.noPlaylists, strings.noPlaylistsHint, "music.note.list")
+                        } else {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
+                                contentPadding = PaddingValues(vertical = 2.dp),
+                            ) {
+                                items(playlists.take(12), key = { "pl-home-${it.id}" }) { playlist ->
+                                    val cover = playlist.trackIds.firstNotNullOfOrNull(trackMap::get)
+                                    HomePlaylistCard(
+                                        playlist = playlist,
+                                        cover = cover,
+                                        strings = strings,
+                                        onClick = { onOpenPlaylist(playlist.id) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    "favorites" -> homeTrackSection(
+                        keyPrefix = "favorites",
+                        title = strings.favorites,
+                        tracks = favorites,
+                        emptyTitle = strings.noFavorites,
+                        emptyHint = strings.noFavoritesHint,
+                        emptySymbol = "heart",
+                        tokens = favoritesTokens,
+                        strings = strings,
+                        playingId = playingId,
+                        isPlaying = isPlaying,
+                        favoriteIds = favoriteIds,
+                        onPlay = onPlay,
+                        onMenu = onOpenTrackMenu,
+                        onFavoriteToggle = { track -> vm.toggleFavorite(track.id) },
+                    )
                 }
             }
-
-            // 7. Favorites
-            homeTrackSection(
-                keyPrefix = "favorites",
-                title = strings.favorites,
-                tracks = favorites,
-                emptyTitle = strings.noFavorites,
-                emptyHint = strings.noFavoritesHint,
-                emptySymbol = "heart",
-                sizeMode = sizeMode,
-                strings = strings,
-                playingId = playingId,
-                isPlaying = isPlaying,
-                onPlay = onPlay,
-                onMenu = onOpenTrackMenu,
-            )
 
             item(key = "bottom-space") { Spacer(Modifier.height(spacing.sectionGap / 2)) }
         }
     }
 }
 
-/** A home song section that follows the selected [SongDisplaySize]. */
+/** A home song section that uses the shared renderer and its resolved style. */
 private fun LazyListScope.homeTrackSection(
     keyPrefix: String,
     title: String,
@@ -367,12 +379,14 @@ private fun LazyListScope.homeTrackSection(
     emptyTitle: String,
     emptyHint: String,
     emptySymbol: String,
-    sizeMode: SongDisplaySize,
+    tokens: SongListTokens,
     strings: AppStrings,
     playingId: Long?,
     isPlaying: Boolean,
+    favoriteIds: Set<Long>,
     onPlay: (List<Track>, Int) -> Unit,
     onMenu: (Track) -> Unit,
+    onFavoriteToggle: ((Track) -> Unit)? = null,
 ) {
     item(key = "$keyPrefix-header") {
         SectionHeader(title = title)
@@ -380,63 +394,20 @@ private fun LazyListScope.homeTrackSection(
             HomeEmptyCard(emptyTitle, emptyHint, emptySymbol)
         }
     }
-    when (sizeMode) {
-        SongDisplaySize.Small, SongDisplaySize.Medium -> {
-            itemsIndexed(
-                items = tracks,
-                key = { _, track -> "$keyPrefix-${track.identityKey}" },
-            ) { index, track ->
-                Spacer(Modifier.height(LocalAppSpacing.current.gridGap / 2))
-                SongListItem(
-                    track = track,
-                    strings = strings,
-                    size = sizeMode,
-                    onPlay = { onPlay(tracks, index) },
-                    onMenu = { onMenu(track) },
-                    isCurrent = track.id == playingId,
-                    isPlaying = isPlaying,
-                )
-                if (index != tracks.lastIndex) {
-                    Spacer(Modifier.height(LocalAppSpacing.current.gridGap))
-                }
-            }
-        }
-        SongDisplaySize.Large -> {
-            // Two cards per row, never more.
-            val rows = tracks.chunked(2)
-            itemsIndexed(
-                items = rows,
-                key = { _, row -> "$keyPrefix-row-${row.first().identityKey}" },
-            ) { rowIndex, row ->
-                val spacing = LocalAppSpacing.current
-                Spacer(Modifier.height(spacing.gridGap / 2))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                ) {
-                    row.forEachIndexed { column, track ->
-                        val index = rowIndex * 2 + column
-                        TrackCard(
-                            track = track,
-                            strings = strings,
-                            onPlay = { onPlay(tracks, index) },
-                            modifier = Modifier.weight(1f),
-                            cardWidth = null,
-                            isCurrent = track.id == playingId,
-                            isPlaying = isPlaying,
-                            large = true,
-                            onMenu = { onMenu(track) },
-                        )
-                    }
-                    if (row.size == 1) {
-                        Spacer(Modifier.weight(1f))
-                    }
-                }
-                if (rowIndex != rows.lastIndex) {
-                    Spacer(Modifier.height(spacing.gridGap))
-                }
-            }
-        }
+    if (tracks.isNotEmpty()) {
+        songList(
+            tracks = tracks,
+            tokens = tokens,
+            strings = strings,
+            keyPrefix = keyPrefix,
+            currentId = playingId,
+            isPlaying = isPlaying,
+            onPlay = onPlay,
+            favoriteIds = favoriteIds,
+            onMenu = onMenu,
+            onFavoriteToggle = onFavoriteToggle,
+        )
+        item(key = "$keyPrefix-space") { Spacer(Modifier.height(2.dp)) }
     }
 }
 
@@ -444,6 +415,7 @@ private fun LazyListScope.homeTrackSection(
 private fun WelcomeHeader(trackCount: Int, strings: AppStrings) {
     val colors = GlasmioTheme.colors
     val spacing = LocalAppSpacing.current
+    val ds = LocalDesignSystem.current
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val greeting = when {
         hour in 5..11 -> strings.greetingMorning
@@ -454,20 +426,24 @@ private fun WelcomeHeader(trackCount: Int, strings: AppStrings) {
         Text(
             text = greeting,
             style = IosTypography.headline,
-            color = colors.accent,
+            color = ds.colors.accent,
+            textAlign = ds.homeAlignment,
+            modifier = Modifier.fillMaxWidth(),
         )
         Text(
             text = strings.homeTagline,
             style = IosTypography.title2.copy(fontWeight = FontWeight.Bold),
             color = colors.content,
-            modifier = Modifier.padding(top = 2.dp),
+            textAlign = ds.homeAlignment,
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
         )
         if (trackCount > 0) {
             Text(
                 text = "${strings.appName} · ${strings.songs(trackCount)}",
                 style = IosTypography.subheadline,
                 color = colors.secondaryContent,
-                modifier = Modifier.padding(top = 4.dp),
+                textAlign = ds.homeAlignment,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
         }
     }
@@ -494,16 +470,18 @@ private fun HomePlaylistCard(
 ) {
     val colors = GlasmioTheme.colors
     val spacing = LocalAppSpacing.current
-    io.github.neoruaa.glasmio.ui.GlasmioCard(
-        modifier = Modifier.width(148.dp),
+    val ds = LocalDesignSystem.current
+    DesignCard(
+        variant = ds.design.components.playlistItems,
         onClick = onClick,
+        modifier = Modifier.width(148.dp),
     ) {
         Column(Modifier.fillMaxWidth().padding(spacing.cardPadding - 4.dp)) {
             TrackArtwork(
                 track = cover,
                 modifier = Modifier.fillMaxWidth().height(132.dp),
                 bucket = 384,
-                cornerRadius = 18.dp,
+                cornerRadius = ds.design.shapes.cardRadius.dp,
             )
             Spacer(Modifier.height(spacing.compactGap))
             Text(
@@ -520,7 +498,7 @@ private fun HomePlaylistCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
         }
     }
 }

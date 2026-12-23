@@ -4,6 +4,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +30,7 @@ import com.glasmio.music.PlayerUiState
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.LocalStrings
 import com.glasmio.music.ui.theme.LocalAppSpacing
+import com.glasmio.music.ui.theme.LocalDesignSystem
 import com.glasmio.music.ui.theme.LocalGlassFrost
 import com.glasmio.music.ui.theme.LocalReduceMotion
 import com.kyant.capsule.ContinuousRoundedRectangle
@@ -39,7 +42,13 @@ import io.github.neoruaa.glasmio.glass.NavigationGlassMaterial
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 
-/** Floating mini player glass capsule shown above the navigation bar. */
+/**
+ * Floating mini player above the navigation bar.
+ * Variants (Remote Config `components.miniPlayer`):
+ *  - glass_capsule (default): native Glasmio glass capsule.
+ *  - solid_bar: opaque design-surface bar with a hairline border, for
+ *    high-contrast / minimal presets.
+ */
 @Composable
 fun MiniPlayer(
     track: Track,
@@ -51,21 +60,18 @@ fun MiniPlayer(
 ) {
     val strings = LocalStrings.current
     val colors = GlasmioTheme.colors
+    val ds = LocalDesignSystem.current
     val spacing = LocalAppSpacing.current
     val frost = LocalGlassFrost.current
     val reduceMotion = LocalReduceMotion.current
+    val solid = ds.design.components.miniPlayer == "solid_bar"
     val fadeSpec = if (reduceMotion) tween<Float>(0) else tween<Float>(260)
     val duration = if (player.durationMs > 0L) player.durationMs else track.durationMs
     val rawProgress = if (duration > 0L) (positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val progress by animateFloatAsState(rawProgress, tween(320), label = "mini-progress")
+    val shape = ContinuousRoundedRectangle(if (solid) ds.design.shapes.cardRadius.dp else 26.dp)
 
-    GlassSurface(
-        onClick = onOpen,
-        modifier = modifier.fillMaxWidth().height(66.dp),
-        shape = ContinuousRoundedRectangle(26.dp),
-        material = NavigationGlassMaterial.RegularLarge,
-        frostRadius = frost,
-    ) {
+    val body: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f).padding(start = spacing.buttonGap, end = spacing.compactGap),
@@ -76,7 +82,7 @@ fun MiniPlayer(
                         track = shown,
                         modifier = Modifier.size(46.dp),
                         bucket = 160,
-                        cornerRadius = 12.dp,
+                        cornerRadius = ds.design.shapes.cornerRadius.dp,
                         contentDescription = strings.albumArtwork,
                     )
                 }
@@ -106,7 +112,7 @@ fun MiniPlayer(
                     SfIcon(
                         systemName = if (player.isPlaying) "pause.fill" else "play.fill",
                         contentDescription = if (player.isPlaying) strings.pause else strings.play,
-                        size = 20.dp,
+                        size = ds.design.spacing.iconSize.dp,
                     )
                 }
             }
@@ -118,9 +124,37 @@ fun MiniPlayer(
                 Box(
                     Modifier.fillMaxHeight().fillMaxWidth(progress)
                         .clip(Capsule())
-                        .background(colors.accent),
+                        .background(ds.colors.active),
                 )
             }
+        }
+    }
+
+    if (solid) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(66.dp)
+                .clip(shape)
+                .background(ds.colors.surfaceElevated.copy(alpha = 0.94f))
+                .border(
+                    width = ds.design.shapes.borderWidth.dp.coerceAtLeast(0.5.dp),
+                    color = ds.colors.border,
+                    shape = shape,
+                )
+                .clickable(onClick = onOpen),
+        ) {
+            body()
+        }
+    } else {
+        GlassSurface(
+            onClick = onOpen,
+            modifier = modifier.fillMaxWidth().height(66.dp),
+            shape = shape,
+            material = NavigationGlassMaterial.RegularLarge,
+            frostRadius = frost,
+        ) {
+            body()
         }
     }
 }

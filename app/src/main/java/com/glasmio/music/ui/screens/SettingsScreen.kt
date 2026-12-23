@@ -46,7 +46,7 @@ import com.glasmio.music.data.AppSettings
 import com.glasmio.music.data.FolderInfo
 import com.glasmio.music.data.GlassThemePreset
 import com.glasmio.music.data.LayoutOverride
-import com.glasmio.music.data.SongDisplaySize
+import com.glasmio.music.data.SongStylePreference
 import com.glasmio.music.data.ThemeMode
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.AppStrings
@@ -776,19 +776,21 @@ private fun LibrarySettingsPage(
             GlasmioPreferenceGroupTitle(strings.songDisplaySize)
             GlasmioGroupedList {
                 GlasmioListPreference(
-                    title = { GlasmioListRowText(strings.songDisplaySize) },
-                    description = strings.songDisplaySizeDesc,
-                    selectedValue = settings.songDisplaySize,
-                    values = SongDisplaySize.entries,
-                    valueText = { size ->
-                        when (size) {
-                            SongDisplaySize.Small -> "${strings.sizeSmall} · ${strings.sizeSmallDesc}"
-                            SongDisplaySize.Medium -> "${strings.sizeMedium} · ${strings.sizeMediumDesc}"
-                            SongDisplaySize.Large -> "${strings.sizeLarge} · ${strings.sizeLargeDesc}"
+                    title = { GlasmioListRowText(strings.songDisplayStyle) },
+                    description = strings.songDisplayStyleDesc,
+                    selectedValue = settings.songStylePreference,
+                    values = SongStylePreference.entries,
+                    valueText = { style ->
+                        when (style) {
+                            SongStylePreference.Auto -> strings.styleAuto
+                            SongStylePreference.CompactList -> strings.styleCompactList
+                            SongStylePreference.CardList -> strings.styleCardList
+                            SongStylePreference.Grid -> strings.styleGrid
+                            SongStylePreference.LargeList -> strings.styleLargeList
                         }
                     },
-                    onValueSelected = { size ->
-                        vm.updateSettings { it.copy(songDisplaySize = size) }
+                    onValueSelected = { style ->
+                        vm.updateSettings { it.copy(songStylePreference = style) }
                     },
                     showTopSeparator = false,
                 )

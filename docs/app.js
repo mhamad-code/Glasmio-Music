@@ -3,6 +3,7 @@
 
   const root = document.documentElement;
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const transparencyQuery = window.matchMedia('(prefers-reduced-transparency: reduce)');
   let reduce = reduceQuery.matches;
 
   function applyReducedMotion() {
@@ -12,6 +13,13 @@
       root.style.setProperty('--sy', '0');
     }
   }
+  function applyReducedTransparency() {
+    root.classList.toggle('reduce-transparency', transparencyQuery.matches);
+    if (transparencyQuery.matches) root.setAttribute('data-rt', '');
+    else root.removeAttribute('data-rt');
+  }
+  transparencyQuery.addEventListener?.('change', applyReducedTransparency);
+  applyReducedTransparency();
 
   // Language: English LTR / Arabic RTL.
   const langToggle = document.getElementById('langToggle');
@@ -58,23 +66,59 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
     revealEls.forEach((el) => observer.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('in'));
   }
 
-  // Scroll-linked motion: one rAF-throttled CSS variable for parallax and the hero phone.
+  // Pointer parallax for the hero 3D stage (fine pointers only).
+  const hero = document.querySelector('.hero');
   const heroStage = document.querySelector('.hero-stage');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const target = { x: 0.5, y: 0.5 };
+  const current = { x: 0.5, y: 0.5 };
+  let pointerRaf = 0;
+
+  function easePointer() {
+    pointerRaf = 0;
+    current.x += (target.x - current.x) * 0.08;
+    current.y += (target.y - current.y) * 0.08;
+    root.style.setProperty('--mx', current.x.toFixed(4));
+    root.style.setProperty('--my', current.y.toFixed(4));
+    if (Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001) {
+      pointerRaf = window.requestAnimationFrame(easePointer);
+    }
+  }
+  function queuePointer() {
+    if (!pointerRaf && !reduce) pointerRaf = window.requestAnimationFrame(easePointer);
+  }
+  if (hero && finePointer.matches) {
+    hero.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      const rect = hero.getBoundingClientRect();
+      target.x = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)));
+      target.y = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(rect.height, 1)));
+      queuePointer();
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => {
+      target.x = 0.5;
+      target.y = 0.5;
+      queuePointer();
+    }, { passive: true });
+  }
+
+  // Scroll-linked motion: CSS variables for parallax, floating chips and the hero phone.
   let ticking = false;
   function onFrame() {
     ticking = false;
     const y = window.scrollY || window.pageYOffset || 0;
+    const vh = Math.max(window.innerHeight, 1);
     root.style.setProperty('--sy', String(y));
+    root.style.setProperty('--scroll-progress', Math.max(0, Math.min(1, y / Math.max(document.documentElement.scrollHeight - vh, 1))).toFixed(4));
     if (heroStage && !reduce) {
-      const vh = Math.max(window.innerHeight, 1);
       const tilt = Math.max(0, Math.min(1, y / vh));
-      heroStage.style.setProperty('--tilt', tilt.toFixed(3));
+      heroStage.style.setProperty('--scroll-tilt', tilt.toFixed(3));
     }
   }
   function requestFrame() {
@@ -91,6 +135,7 @@
     reduce = event.matches;
     applyReducedMotion();
     if (!reduce) requestFrame();
+    else root.style.setProperty('--mx', '0.5'), root.style.setProperty('--my', '0.5');
   });
   applyReducedMotion();
 

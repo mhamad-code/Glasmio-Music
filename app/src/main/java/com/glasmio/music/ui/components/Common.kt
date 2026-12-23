@@ -2,7 +2,8 @@ package com.glasmio.music.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,22 +28,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.glasmio.music.data.SongDisplaySize
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.AppStrings
-import com.glasmio.music.ui.formatTime
 import com.glasmio.music.ui.theme.LocalAppSpacing
+import com.glasmio.music.ui.theme.LocalDesignSystem
 import com.glasmio.music.ui.theme.rememberTrackArtwork
 import com.kyant.capsule.ContinuousRoundedRectangle
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.glass.GlassEmphasis
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
-import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
-import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
 fun trackArtist(track: Track, strings: AppStrings): String =
     track.artist.ifBlank { strings.unknownArtist }
@@ -93,6 +90,11 @@ fun TrackArtwork(
     }
 }
 
+/**
+ * Section header driven by the design system. Variants:
+ * standard (title + optional action), minimal (smaller, lighter), accent
+ * (accent title with a short leading accent bar).
+ */
 @Composable
 fun SectionHeader(
     title: String,
@@ -101,21 +103,40 @@ fun SectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
+    val ds = LocalDesignSystem.current
     val colors = GlasmioTheme.colors
     val spacing = LocalAppSpacing.current
+    val variant = ds.sectionHeaderVariant
+    val showSubtitle = ds.design.layout.showSectionSubtitles
+    val titleColor = if (variant == "accent") ds.colors.accent else colors.content
+    val topPadding = if (variant == "minimal") spacing.sectionGap * 0.65f else spacing.sectionGap
+    val titleStyle = when (variant) {
+        "minimal" -> IosTypography.headline.copy(fontWeight = FontWeight.SemiBold)
+        else -> IosTypography.title2.copy(fontWeight = FontWeight.Bold)
+    }
     Row(
-        modifier.fillMaxWidth().padding(top = spacing.sectionGap, bottom = spacing.buttonGap),
+        modifier.fillMaxWidth().padding(top = topPadding, bottom = spacing.buttonGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (variant == "accent") {
+            Box(
+                Modifier
+                    .padding(end = spacing.compactGap)
+                    .width(3.dp)
+                    .height(18.dp)
+                    .clip(CircleShape)
+                    .background(ds.colors.accent),
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = IosTypography.title2.copy(fontWeight = FontWeight.Bold),
-                color = colors.content,
+                style = titleStyle,
+                color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (subtitle != null) {
+            if (subtitle != null && showSubtitle) {
                 Text(
                     text = subtitle,
                     style = IosTypography.subheadline,
@@ -127,14 +148,59 @@ fun SectionHeader(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.width(8.dp))
-            GlasmioButton(onClick = onAction, size = GlasmioButtonSize.Small) {
+            GlasmioButton(
+                onClick = onAction,
+                size = GlasmioButtonSize.Small,
+                emphasis = when (ds.buttonVariant) {
+                    "prominent" -> GlassEmphasis.Prominent
+                    else -> GlassEmphasis.Regular
+                },
+            ) {
                 Text(actionLabel, style = IosTypography.subheadline)
             }
         }
     }
 }
 
-/** Glass song card. Used in horizontal rows and in the Large two-column grid. */
+/**
+ * Card container with remote-selectable variants for album / playlist items:
+ * "glass" keeps the native Glasmio glass card, "flat" removes the container,
+ * "outlined" draws a hairline border from the design tokens.
+ */
+@Composable
+fun DesignCard(
+    variant: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val ds = LocalDesignSystem.current
+    val shapes = ds.design.shapes
+    val shape = ContinuousRoundedRectangle(shapes.cardRadius.dp)
+    if (variant == "glass") {
+        GlasmioCard(modifier = modifier, onClick = onClick) { content() }
+        return
+    }
+    val colors = GlasmioTheme.colors
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .then(
+                if (variant == "outlined") {
+                    Modifier.border(
+                        width = shapes.borderWidth.dp.coerceAtLeast(0.5.dp),
+                        color = ds.colors.border,
+                        shape = shape,
+                    )
+                } else Modifier
+            )
+            .clickable(onClick = onClick),
+    ) {
+        content()
+    }
+}
+
+/** Glass song card. Kept for album/artist-style horizontal rails and legacy callers. */
 @Composable
 fun TrackCard(
     track: Track,
@@ -149,6 +215,7 @@ fun TrackCard(
 ) {
     val colors = GlasmioTheme.colors
     val spacing = LocalAppSpacing.current
+    val ds = LocalDesignSystem.current
     val sized = if (cardWidth != null) modifier.width(cardWidth) else modifier
     GlasmioCard(modifier = sized, onClick = onPlay) {
         Column(Modifier.fillMaxWidth().padding(spacing.cardPadding)) {
@@ -162,7 +229,7 @@ fun TrackCard(
                 if (isCurrent) {
                     Box(
                         modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp)
-                            .clip(CircleShape).background(colors.accent),
+                            .clip(CircleShape).background(ds.colors.selected),
                         contentAlignment = Alignment.Center,
                     ) {
                         SfIcon(
@@ -184,7 +251,7 @@ fun TrackCard(
                         } else {
                             IosTypography.caption.copy(fontWeight = FontWeight.SemiBold)
                         },
-                        color = colors.content,
+                        color = if (isCurrent) ds.colors.selected else colors.content,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -215,105 +282,6 @@ fun TrackCard(
     }
 }
 
-/**
- * One song in a vertical list. Small = compact row, Medium = comfortable row with
- * artist, album and duration when available. Both keep an independent menu button.
- */
-@Composable
-fun SongListItem(
-    track: Track,
-    strings: AppStrings,
-    size: SongDisplaySize,
-    onPlay: () -> Unit,
-    modifier: Modifier = Modifier,
-    onMenu: (() -> Unit)? = null,
-    isCurrent: Boolean = false,
-    isPlaying: Boolean = false,
-) {
-    val colors = GlasmioTheme.colors
-    val spacing = LocalAppSpacing.current
-    val compact = size == SongDisplaySize.Small
-    GlasmioCard(modifier = modifier.fillMaxWidth(), onClick = onPlay) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(
-                horizontal = if (compact) spacing.cardPadding - 2.dp else spacing.cardPadding,
-                vertical = if (compact) spacing.compactGap else spacing.cardPadding - 2.dp,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box {
-                TrackArtwork(
-                    track = track,
-                    modifier = Modifier.size(if (compact) 40.dp else 56.dp),
-                    bucket = if (compact) 160 else 256,
-                    cornerRadius = if (compact) 10.dp else 14.dp,
-                )
-                if (isCurrent) {
-                    Box(
-                        modifier = Modifier.align(Alignment.BottomEnd).size(16.dp)
-                            .clip(CircleShape).background(colors.accent),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        SfIcon(
-                            systemName = if (isPlaying) "speaker.wave.2.fill" else "pause.fill",
-                            contentDescription = strings.nowPlaying,
-                            size = 8.dp,
-                            tint = Color.White,
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.width(spacing.buttonGap))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = track.title,
-                    style = if (compact) {
-                        IosTypography.subheadline.copy(fontWeight = FontWeight.SemiBold)
-                    } else {
-                        IosTypography.body.copy(fontWeight = FontWeight.SemiBold)
-                    },
-                    color = colors.content,
-                    maxLines = if (compact) 1 else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = trackArtist(track, strings),
-                    style = if (compact) IosTypography.caption else IosTypography.subheadline,
-                    color = colors.secondaryContent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (!compact) {
-                    val extra = buildString {
-                        append(trackAlbum(track, strings))
-                        if (track.durationMs > 0L) append(" · ").append(formatTime(track.durationMs))
-                    }
-                    Text(
-                        text = extra,
-                        style = IosTypography.caption,
-                        color = colors.tertiaryContent,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (onMenu != null) {
-                Spacer(Modifier.width(spacing.compactGap))
-                GlasmioIconButton(
-                    onClick = onMenu,
-                    size = if (compact) 40.dp else spacing.touchTarget,
-                ) {
-                    SfIcon(
-                        systemName = "ellipsis",
-                        contentDescription = strings.trackOptions,
-                        size = 16.dp,
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun AlbumCard(
     album: String,
@@ -326,16 +294,18 @@ fun AlbumCard(
     cardWidth: Dp? = 148.dp,
 ) {
     val colors = GlasmioTheme.colors
+    val ds = LocalDesignSystem.current
+    val spacing = LocalAppSpacing.current
     val sized = if (cardWidth != null) modifier.width(cardWidth) else modifier
-    GlasmioCard(modifier = sized, onClick = onClick) {
-        Column(Modifier.fillMaxWidth().padding(8.dp)) {
+    DesignCard(variant = ds.design.components.albumItems, onClick = onClick, modifier = sized) {
+        Column(Modifier.fillMaxWidth().padding(spacing.cardPadding - 4.dp)) {
             TrackArtwork(
                 track = coverTrack,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 bucket = 384,
-                cornerRadius = 18.dp,
+                cornerRadius = ds.design.shapes.cardRadius.dp,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(spacing.compactGap))
             Text(
                 text = album,
                 style = IosTypography.subheadline.copy(fontWeight = FontWeight.SemiBold),
@@ -350,7 +320,7 @@ fun AlbumCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
         }
     }
 }
@@ -363,9 +333,11 @@ fun ArtistCard(
     strings: AppStrings,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    cardWidth: Dp = 112.dp,
 ) {
     val colors = GlasmioTheme.colors
-    GlasmioCard(modifier = modifier.width(112.dp), onClick = onClick) {
+    val ds = LocalDesignSystem.current
+    DesignCard(variant = ds.design.components.albumItems, onClick = onClick, modifier = modifier.width(cardWidth)) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -397,91 +369,3 @@ fun ArtistCard(
         }
     }
 }
-
-@Composable
-fun TrackTrailingActions(
-    track: Track,
-    favorite: Boolean,
-    strings: AppStrings,
-    onMenu: () -> Unit,
-    onFavoriteToggle: (() -> Unit)? = null,
-) {
-    val colors = GlasmioTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (onFavoriteToggle != null) {
-            GlasmioIconButton(onClick = onFavoriteToggle, size = 36.dp) {
-                SfIcon(
-                    systemName = if (favorite) "heart.fill" else "heart",
-                    contentDescription = if (favorite) strings.unfavorite else strings.favorite,
-                    size = 18.dp,
-                    tint = if (favorite) colors.accent else colors.content,
-                )
-            }
-        } else if (favorite) {
-            SfIcon(
-                systemName = "heart.fill",
-                contentDescription = strings.favorite,
-                size = 16.dp,
-                tint = colors.accent,
-            )
-        }
-        GlasmioIconButton(
-            onClick = onMenu,
-            size = 36.dp,
-        ) {
-            SfIcon(
-                systemName = "ellipsis",
-                contentDescription = strings.trackOptions,
-                size = 18.dp,
-            )
-        }
-    }
-}
-
-/**
- * Lazy, chunked track groups. Each chunk is one GlasmioGroupedList so long libraries stay lazy
- * while every row still uses Glasmio's native grouped-list material and separators.
- */
-fun LazyListScope.trackRows(
-    tracks: List<Track>,
-    favoriteIds: Set<Long>,
-    strings: AppStrings,
-    keyPrefix: String,
-    onPlay: (List<Track>, Int) -> Unit,
-    onMenu: (Track) -> Unit,
-    chunkSize: Int = 20,
-    onFavoriteToggle: ((Track) -> Unit)? = null,
-) {
-    val chunks = tracks.withIndex().toList().chunked(chunkSize)
-    items(chunks, key = { chunk -> "$keyPrefix-${chunk.first().value.id}-${chunk.first().index}" }) { chunk ->
-        GlasmioGroupedList {
-            chunk.forEachIndexed { position, indexed ->
-                val track = indexed.value
-                GlasmioListRow(
-                    title = track.title,
-                    subtitle = "${trackArtist(track, strings)} · ${trackAlbum(track, strings)}",
-                    leading = {
-                        TrackArtwork(
-                            track = track,
-                            modifier = Modifier.size(44.dp),
-                            bucket = 160,
-                            cornerRadius = 10.dp,
-                        )
-                    },
-                    trailing = {
-                        TrackTrailingActions(
-                            track = track,
-                            favorite = track.id in favoriteIds,
-                            strings = strings,
-                            onMenu = { onMenu(track) },
-                            onFavoriteToggle = onFavoriteToggle?.let { toggle -> { toggle(track) } },
-                        )
-                    },
-                    onClick = { onPlay(tracks, indexed.index) },
-                    showTopSeparator = position != 0,
-                )
-            }
-        }
-    }
-}
-

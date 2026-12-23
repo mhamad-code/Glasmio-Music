@@ -38,7 +38,11 @@ import com.glasmio.music.MusicViewModel
 import com.glasmio.music.data.PlaylistSummary
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.LocalStrings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.glasmio.music.ui.components.DesignCard
 import com.glasmio.music.ui.components.TrackArtwork
+import com.glasmio.music.ui.components.rememberSongListTokens
+import com.glasmio.music.ui.components.songList
 import com.glasmio.music.ui.components.trackArtist
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTypography
@@ -235,6 +239,9 @@ fun PlaylistDetailScreen(
     var deleteDialog by remember { mutableStateOf(false) }
     var actionsSheet by remember { mutableStateOf(false) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val tokens = rememberSongListTokens("playlists")
+    val currentTrack by vm.currentTrack.collectAsStateWithLifecycle()
+    val playerState by vm.playerState.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.statusBarsPadding()) {
@@ -349,44 +356,18 @@ fun PlaylistDetailScreen(
                         )
                     }
                 } else {
-                    val chunks = tracks.withIndex().toList().chunked(20)
-                    items(chunks, key = { chunk -> "plt-${chunk.first().value.id}-${chunk.first().index}" }) { chunk ->
-                        GlasmioGroupedList {
-                            chunk.forEachIndexed { position, indexed ->
-                                val track = indexed.value
-                                GlasmioListRow(
-                                    title = track.title,
-                                    subtitle = "${trackArtist(track, strings)} · ${indexed.index + 1}",
-                                    leading = {
-                                        TrackArtwork(
-                                            track = track,
-                                            modifier = Modifier.size(44.dp),
-                                            bucket = 160,
-                                            cornerRadius = 10.dp,
-                                        )
-                                    },
-                                    trailing = {
-                                        GlasmioIconButton(
-                                            onClick = {
-                                                scope.launch {
-                                                    vm.repository.removeFromPlaylist(playlistId, track.id)
-                                                }
-                                            },
-                                            size = 36.dp,
-                                        ) {
-                                            SfIcon(
-                                                systemName = "minus.circle",
-                                                contentDescription = strings.removeFromPlaylist,
-                                                size = 19.dp,
-                                            )
-                                        }
-                                    },
-                                    onClick = { onPlay(tracks, indexed.index) },
-                                    showTopSeparator = position != 0,
-                                )
-                            }
-                        }
-                    }
+                    songList(
+                        tracks = tracks,
+                        tokens = tokens,
+                        strings = strings,
+                        keyPrefix = "playlist-$playlistId",
+                        currentId = currentTrack?.id,
+                        isPlaying = playerState.isPlaying,
+                        onPlay = onPlay,
+                        onRemove = { track ->
+                            scope.launch { vm.repository.removeFromPlaylist(playlistId, track.id) }
+                        },
+                    )
                 }
             }
         }
@@ -496,7 +477,12 @@ private fun PlaylistWideCard(
     onMenu: () -> Unit,
 ) {
     val colors = GlasmioTheme.colors
-    GlasmioCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    val design = com.glasmio.music.ui.theme.LocalDesignSystem.current
+    DesignCard(
+        variant = design.design.components.playlistItems,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,

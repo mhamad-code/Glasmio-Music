@@ -21,7 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glasmio.music.MusicViewModel
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.LocalStrings
-import com.glasmio.music.ui.components.trackRows
+import com.glasmio.music.ui.components.rememberSongListTokens
+import com.glasmio.music.ui.components.songList
+import com.glasmio.music.ui.theme.LocalAppSpacing
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.scaffold.GlasmioContentUnavailableConfiguration
 import io.github.neoruaa.glasmio.scaffold.GlasmioContentUnavailableView
@@ -39,7 +41,11 @@ fun FavoritesScreen(
     onOpenTrackMenu: (Track) -> Unit,
 ) {
     val strings = LocalStrings.current
+    val spacing = LocalAppSpacing.current
+    val tokens = rememberSongListTokens("favorites")
     val favoriteRows by vm.repository.favorites.collectAsStateWithLifecycle(initialValue = emptyList())
+    val currentTrack by vm.currentTrack.collectAsStateWithLifecycle()
+    val playerState by vm.playerState.collectAsStateWithLifecycle()
     val tracks = remember(favoriteRows, trackMap) {
         favoriteRows.mapNotNull { row -> trackMap[row.trackId] }
     }
@@ -72,14 +78,22 @@ fun FavoritesScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPadding),
+                contentPadding = PaddingValues(
+                    start = spacing.screenPadding,
+                    end = spacing.screenPadding,
+                    top = spacing.compactGap,
+                    bottom = bottomPadding,
+                ),
             ) {
-                trackRows(
+                songList(
                     tracks = tracks,
-                    favoriteIds = favoriteIds,
+                    tokens = tokens,
                     strings = strings,
                     keyPrefix = "favorites",
+                    currentId = currentTrack?.id,
+                    isPlaying = playerState.isPlaying,
                     onPlay = onPlay,
+                    favoriteIds = favoriteIds,
                     onMenu = onOpenTrackMenu,
                     onFavoriteToggle = { track -> vm.toggleFavorite(track.id) },
                 )

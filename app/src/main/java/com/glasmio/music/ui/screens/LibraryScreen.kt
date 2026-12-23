@@ -41,20 +41,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.glasmio.music.MusicViewModel
 import com.glasmio.music.data.PlayStatEntity
-import com.glasmio.music.data.SongDisplaySize
 import com.glasmio.music.data.SortField
+import com.glasmio.music.design.SongDisplayStyle
 import com.glasmio.music.data.Track
 import com.glasmio.music.ui.AppStrings
 import com.glasmio.music.ui.LocalStrings
 import com.glasmio.music.ui.components.AlbumCard
-import com.glasmio.music.ui.components.SongListItem
 import com.glasmio.music.ui.components.TrackArtwork
-import com.glasmio.music.ui.components.TrackCard
+import com.glasmio.music.ui.components.songList
+import com.glasmio.music.ui.components.songListTokens
 import com.glasmio.music.ui.components.folderLabel
 import com.glasmio.music.ui.components.trackAlbum
 import com.glasmio.music.ui.components.trackArtist
 import com.glasmio.music.ui.components.trackGenre
 import com.glasmio.music.ui.theme.LocalAppSpacing
+import com.glasmio.music.ui.theme.LocalDesignSystem
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -129,9 +130,9 @@ fun LibraryScreen(
     val strings = LocalStrings.current
     val colors = GlasmioTheme.colors
     val spacing = LocalAppSpacing.current
-    val settings by vm.settings.collectAsStateWithLifecycle()
-    val sizeMode = settings.songDisplaySize
-    val grid = sizeMode == SongDisplaySize.Large
+    val ds = LocalDesignSystem.current
+    val currentTrack by vm.currentTrack.collectAsStateWithLifecycle()
+    val playerState by vm.playerState.collectAsStateWithLifecycle()
 
     var categoryName by rememberSaveable { mutableStateOf(LibraryCategory.AllSongs.name) }
     var filterKindName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -146,6 +147,14 @@ fun LibraryScreen(
     val filterKind = filterKindName?.let { runCatching { FilterKind.valueOf(it) }.getOrNull() }
     val sortField = SortField.valueOf(sortName)
     val scanState by vm.scanState.collectAsStateWithLifecycle()
+    val songScreen = when {
+        filterKind != null -> if (filterKind == FilterKind.Album) "albums" else "library"
+        category == LibraryCategory.RecentlyAdded -> "recently_added"
+        category == LibraryCategory.MostPlayed -> "most_played"
+        else -> "library"
+    }
+    val tokens = ds.songListTokens(songScreen)
+    val grid = tokens.style == SongDisplayStyle.Grid
 
     LaunchedEffect(request) {
         if (request != null) {
@@ -349,34 +358,9 @@ fun LibraryScreen(
                             ),
                         )
                     }
-                } else if (grid) {
-                    // Large: exactly two cards per row.
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        state = gridState,
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            start = spacing.screenPadding,
-                            end = spacing.screenPadding,
-                            top = spacing.compactGap,
-                            bottom = bottomPadding,
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                        verticalArrangement = Arrangement.spacedBy(spacing.gridGap),
-                    ) {
-                        gridItemsIndexed(trackList, key = { _, item -> "lib-g-${item.identityKey}" }) { index, track ->
-                            TrackCard(
-                                track = track,
-                                strings = strings,
-                                onPlay = { onPlay(trackList, index) },
-                                modifier = Modifier.fillMaxWidth(),
-                                cardWidth = null,
-                                large = true,
-                                onMenu = { onOpenTrackMenu(track) },
-                            )
-                        }
-                    }
                 } else {
+                    // Every song style (compact_list, card_list, grid, large_list)
+                    // is rendered by the one shared song renderer.
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -387,21 +371,17 @@ fun LibraryScreen(
                             bottom = bottomPadding,
                         ),
                     ) {
-                        itemsIndexed(
-                            items = trackList,
-                            key = { _, item -> "lib-${category.name}-${item.identityKey}" },
-                        ) { index, track ->
-                            SongListItem(
-                                track = track,
-                                strings = strings,
-                                size = sizeMode,
-                                onPlay = { onPlay(trackList, index) },
-                                onMenu = { onOpenTrackMenu(track) },
-                            )
-                            if (index != trackList.lastIndex) {
-                                Spacer(Modifier.height(spacing.gridGap))
-                            }
-                        }
+                        songList(
+                            tracks = trackList,
+                            tokens = tokens,
+                            strings = strings,
+                            keyPrefix = "lib-${category.name}",
+                            currentId = currentTrack?.id,
+                            isPlaying = playerState.isPlaying,
+                            onPlay = onPlay,
+                            favoriteIds = favoriteIds,
+                            onMenu = onOpenTrackMenu,
+                        )
                     }
                 }
             }

@@ -1,6 +1,6 @@
 {
-  "configVersion": 1,
-  "updatedAt": "2026-12-22T00:00:00Z",
+  "configVersion": 2,
+  "updatedAt": "2026-12-23T20:00:00Z",
   "minAppVersionCode": 1,
   "defaultTheme": "Emerald",
   "features": {
@@ -25,5 +25,166 @@
     { "id": "lyrics", "visible": true, "order": 9 },
     { "id": "storage", "visible": true, "order": 10 },
     { "id": "about", "visible": true, "order": 11 }
-  ]
+  ],
+  "design": {
+    "preset": "liquid_glass",
+    "colors": {
+      "gradientDirection": "vertical",
+      "light": {
+        "primary": "#0E9F6E",
+        "secondary": "#0E9F6E",
+        "accent": "#0E9F6E",
+        "background": { "top": "#F4FBF7", "mid": "#E3F4EA", "bottom": "#D2EBDD" },
+        "surface": "#F8F8FA",
+        "surfaceElevated": "#FFFFFF",
+        "text": { "primary": "#000000", "secondary": "#94000000", "tertiary": "#4D3C3C43" },
+        "icon": "#000000",
+        "border": "#A3FFFFFF",
+        "separator": "#E6E6E6",
+        "active": "#0E9F6E",
+        "selected": "#0E9F6E",
+        "success": "#34C759",
+        "error": "#FF383C"
+      },
+      "dark": {
+        "primary": "#34D399",
+        "secondary": "#34D399",
+        "accent": "#34D399",
+        "background": { "top": "#07130F", "mid": "#0C1F18", "bottom": "#050B09" },
+        "surface": "#1C1C1E",
+        "surfaceElevated": "#1C1C1E",
+        "text": { "primary": "#FFFFFF", "secondary": "#B2EBEBF5", "tertiary": "#4DEBEBF5" },
+        "icon": "#FFFFFF",
+        "border": "#2BFFFFFF",
+        "separator": "#2BFFFFFF",
+        "active": "#34D399",
+        "selected": "#34D399",
+        "success": "#30D158",
+        "error": "#FF4245"
+      }
+    },
+    "typography": {
+      "fontFamily": "default",
+      "scale": 1.0,
+      "lineHeightScale": 1.0,
+      "letterSpacing": 0.0,
+      "titleWeight": 700,
+      "bodyWeight": 400,
+      "captionWeight": 400,
+      "align": "start",
+      "maxLines": 2,
+      "overflow": "ellipsis"
+    },
+    "spacing": {
+      "screenPadding": 16,
+      "sectionGap": 24,
+      "itemSpacing": 12,
+      "cardPadding": 14,
+      "buttonGap": 12,
+      "groupGap": 20,
+      "compactGap": 8,
+      "iconSize": 20,
+      "coverSize": 52,
+      "rowHeight": 64,
+      "buttonHeight": 48,
+      "touchTarget": 48,
+      "gridColumns": 2
+    },
+    "shapes": {
+      "cornerRadius": 16,
+      "cardRadius": 18,
+      "sheetRadius": 38,
+      "borderWidth": 1.0,
+      "borderOpacity": 0.2,
+      "backgroundOpacity": 0.6,
+      "glassTransparency": 0.5,
+      "blur": 0.5,
+      "shadowElevation": 8,
+      "shadowOpacity": 0.2,
+      "gradientDirection": "vertical"
+    },
+    "motion": {
+      "durationMs": 220,
+      "easing": "standard",
+      "fade": true,
+      "scale": true,
+      "slide": true,
+      "blurTransition": false
+    },
+    "components": {
+      "buttons": "prominent",
+      "iconButtons": "glass",
+      "songItems": "compact_list",
+      "albumItems": "glass",
+      "playlistItems": "glass",
+      "navigationBar": "floating",
+      "bottomSheets": "glass",
+      "dialogs": "glass",
+      "searchBars": "glass",
+      "chips": "prominent",
+      "tabs": "segmented",
+      "sectionHeaders": "standard",
+      "miniPlayer": "glass_capsule"
+    },
+    "layout": {
+      "alignment": "start",
+      "showSectionSubtitles": true,
+      "screens": {
+        "home": {
+          "sections": [
+            { "id": "recently_played", "visible": true },
+            { "id": "recently_added", "visible": true },
+            { "id": "most_played", "visible": true },
+            { "id": "albums", "visible": true },
+            { "id": "artists", "visible": true },
+            { "id": "playlists", "visible": true },
+            { "id": "favorites", "visible": true }
+          ]
+        }
+      }
+    }
+  },
+  "songDisplay": {
+    "enabled": true,
+    "globalPreset": "compact_list",
+    "applyToAllScreens": true,
+    "screens": {
+      "home": "compact_list",
+      "library": "compact_list",
+      "albums": "compact_list",
+      "playlists": "compact_list",
+      "favorites": "compact_list",
+      "search": "compact_list",
+      "recently_played": "compact_list",
+      "recently_added": "compact_list",
+      "most_played": "compact_list"
+    },
+    "appearance": {
+      "coverSize": 52,
+      "rowHeight": 64,
+      "rowSpacing": 16,
+      "showArtist": true,
+      "showAlbum": false,
+      "showMetadata": true,
+      "showFavorite": true,
+      "showMenu": true,
+      "showIndex": false,
+      "showItemBackground": false,
+      "showItemBorder": false,
+      "selectedItemAccent": true,
+      "selectedBackgroundAlpha": 0.12,
+      "cornerRadius": 12,
+      "gridColumns": 2,
+      "coverShape": "rounded",
+      "titleSize": 15,
+      "artistSize": 13,
+      "metadataSize": 12,
+      "titleWeight": 600,
+      "artistWeight": 400,
+      "titleMaxLines": 1,
+      "infoOrder": ["title", "artist", "album", "metadata"],
+      "itemPaddingH": 4,
+      "itemPaddingV": 6
+    }
+  }
 }

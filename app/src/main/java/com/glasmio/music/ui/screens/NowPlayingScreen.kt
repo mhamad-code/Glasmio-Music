@@ -143,6 +143,7 @@ fun NowPlayingScreen(
     val lyrics by vm.lyricsState.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val queue by vm.queueTracks.collectAsStateWithLifecycle()
+    val remoteConfig by vm.remoteConfig.collectAsStateWithLifecycle()
     val current = track
     if (current == null) {
         val strings = LocalStrings.current
@@ -187,6 +188,8 @@ fun NowPlayingScreen(
 
     MusicTheme(
         settings = settings,
+        design = remoteConfig.design,
+        songDisplay = remoteConfig.songDisplay,
         darkOverride = nowDark,
         accentOverride = accent,
     ) {

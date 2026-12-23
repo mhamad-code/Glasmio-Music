@@ -37,8 +37,10 @@ import com.glasmio.music.ui.components.TrackArtwork
 import com.glasmio.music.ui.components.folderLabel
 import com.glasmio.music.ui.components.trackAlbum
 import com.glasmio.music.ui.components.trackArtist
-import com.glasmio.music.ui.components.trackRows
+import com.glasmio.music.ui.components.rememberSongListTokens
+import com.glasmio.music.ui.components.songList
 import com.glasmio.music.ui.theme.AppBackground
+import com.glasmio.music.ui.theme.LocalAppSpacing
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -69,6 +71,9 @@ fun SearchScreen(
     playlists: List<PlaylistSummary>,
     trackMap: Map<Long, Track>,
     favoriteIds: Set<Long>,
+    currentTrackId: Long?,
+    isPlaying: Boolean,
+    onFavoriteToggle: (Track) -> Unit,
     onClose: () -> Unit,
     onPlay: (List<Track>, Int) -> Unit,
     onOpenTrackMenu: (Track) -> Unit,
@@ -90,6 +95,9 @@ fun SearchScreen(
                 playlists = playlists,
                 trackMap = trackMap,
                 favoriteIds = favoriteIds,
+                currentTrackId = currentTrackId,
+                isPlaying = isPlaying,
+                onFavoriteToggle = onFavoriteToggle,
                 strings = strings,
                 onClose = onClose,
                 onPlay = onPlay,
@@ -109,6 +117,9 @@ private fun SearchContent(
     playlists: List<PlaylistSummary>,
     trackMap: Map<Long, Track>,
     favoriteIds: Set<Long>,
+    currentTrackId: Long?,
+    isPlaying: Boolean,
+    onFavoriteToggle: (Track) -> Unit,
     strings: AppStrings,
     onClose: () -> Unit,
     onPlay: (List<Track>, Int) -> Unit,
@@ -121,6 +132,8 @@ private fun SearchContent(
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(""))
     }
+    val spacing = LocalAppSpacing.current
+    val songTokens = rememberSongListTokens("search")
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(300)
@@ -225,19 +238,28 @@ private fun SearchContent(
             else -> {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 28.dp),
+                    contentPadding = PaddingValues(
+                        start = spacing.screenPadding,
+                        end = spacing.screenPadding,
+                        top = 2.dp,
+                        bottom = 28.dp,
+                    ),
                 ) {
                     if (songMatches.isNotEmpty()) {
                         item(key = "search-songs-header") {
                             SectionHeader(title = strings.searchSongs, subtitle = strings.songs(songMatches.size))
                         }
-                        trackRows(
+                        songList(
                             tracks = songMatches,
-                            favoriteIds = favoriteIds,
+                            tokens = songTokens,
                             strings = strings,
                             keyPrefix = "search-songs",
+                            currentId = currentTrackId,
+                            isPlaying = isPlaying,
                             onPlay = onPlay,
+                            favoriteIds = favoriteIds,
                             onMenu = onOpenTrackMenu,
+                            onFavoriteToggle = onFavoriteToggle,
                         )
                     }
                     if (artistMatches.isNotEmpty()) {

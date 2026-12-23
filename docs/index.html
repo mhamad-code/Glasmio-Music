@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Glasmio Music — Local Music in Liquid Glass</title>
-  <meta name="description" content="Glasmio Music is a local Android music player with Apple Liquid Glass design, synced lyrics, dynamic album colors, home screen widgets, themes and a built-in GitHub update center.">
+  <meta name="description" content="Glasmio Music is a local Android music player with Liquid Glass design, a remote JSON design system, Lark-style song rows, synced lyrics, widgets, themes and a built-in GitHub update center.">
   <meta name="theme-color" content="#04060b">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://mhamad-code.github.io/Glasmio-Music/">
@@ -22,7 +22,9 @@
   <meta name="twitter:title" content="Glasmio Music — Local Music in Liquid Glass">
   <meta name="twitter:description" content="Local Android music player with Liquid Glass design, synced lyrics, widgets and GitHub updates.">
   <meta name="twitter:image" content="https://mhamad-code.github.io/Glasmio-Music/assets/og.png">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -82,15 +84,16 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <div class="backdrop" aria-hidden="true">
+  <div class="space" aria-hidden="true">
     <span class="orb orb-a"></span>
     <span class="orb orb-b"></span>
     <span class="orb orb-c"></span>
+    <canvas id="spatialCanvas" role="img" aria-label="Floating Liquid Glass ring, spheres and music notes in 3D space"></canvas>
   </div>
   <div class="noise" aria-hidden="true"></div>
 
   <header class="nav-wrap">
-    <nav class="nav" aria-label="Primary">
+    <nav class="nav" aria-label="Primary" data-refract="0.55">
       <a class="brand" href="#top">
         <img src="assets/icon.svg" alt="" width="30" height="30">
         <span>Glasmio Music</span>
@@ -114,9 +117,9 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy reveal">
-          <span class="pill"><svg width="14" height="14" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="en">Liquid Glass music player for Android</span><span class="ar">مشغل موسيقى بتصميم Liquid Glass لأندرويد</span></span>
+          <span class="pill"><i></i><span class="en">Liquid Glass · Remote Design System 2.0</span><span class="ar">Liquid Glass · نظام تصميم عن بُعد 2.0</span></span>
           <h1><span class="en">Your local music,<br><span class="grad">in Liquid Glass.</span></span><span class="ar">موسيقاك المحلية،<br><span class="grad">بتصميم زجاجي سائل.</span></span></h1>
-          <p class="lead"><span class="en">Glasmio Music plays the audio files on your phone with real optical glass, dynamic album colors, synced lyrics, widgets and a built-in update center. No account. No upload. No ads.</span><span class="ar">يشغّل Glasmio Music ملفاتك الصوتية بهوية زجاجية حقيقية، وألوان ديناميكية للأغلفة، وكلمات متزامنة، وويدجت، ومركز تحديثات مدمج. بدون حساب، وبدون رفع ملفات، وبدون إعلانات.</span></p>
+          <p class="lead"><span class="en">Glasmio Music plays the audio files on your phone with real optical glass, dynamic album colors, synced lyrics, widgets and a built-in update center. Colours, shapes, motion and song layouts are controlled by a remote JSON design system. No account. No upload. No ads.</span><span class="ar">يشغّل Glasmio Music ملفاتك الصوتية بهوية زجاجية حقيقية، وألوان ديناميكية للأغلفة، وكلمات متزامنة، وويدجت، ومركز تحديثات مدمج. وتُدار الألوان والأشكال والحركة وأنماط عرض الأغاني عبر نظام تصميم عن بُعد بصيغة JSON. بدون حساب، وبدون رفع ملفات، وبدون إعلانات.</span></p>
           <div class="hero-actions">
             <a class="btn btn-primary" id="downloadStable" href="https://github.com/mhamad-code/Glasmio-Music/releases/latest">
               <svg aria-hidden="true"><use href="#i-download"/></svg>
@@ -134,14 +137,16 @@
           </div>
         </div>
 
-        <div class="hero-stage reveal" style="--d:150ms" aria-label="Glasmio Music Now Playing screen preview">
+        <div class="hero-stage reveal" style="--d:150ms" role="img" aria-label="Glasmio Music Now Playing screen preview in 3D space">
+          <span class="stage-glow" aria-hidden="true"></span>
           <span class="ring ring-1" aria-hidden="true"></span>
           <span class="ring ring-2" aria-hidden="true"></span>
           <span class="ring ring-3" aria-hidden="true"></span>
-          <div class="floating-chip chip-1"><i></i><span class="en">Dynamic album colors</span><span class="ar">ألوان ديناميكية للأغلفة</span></div>
-          <div class="floating-chip chip-2"><i></i><span class="en">Synced lyrics</span><span class="ar">كلمات متزامنة</span></div>
-          <div class="floating-chip chip-3"><i></i><span class="en">3 widget sizes</span><span class="ar">3 أحجام ويدجت</span></div>
+          <div class="floating-chip chip-1" data-refract="0.7" data-refract-bezel="16" data-refract-blur="4"><i></i><span class="en">Remote JSON design system</span><span class="ar">نظام تصميم عن بُعد JSON</span></div>
+          <div class="floating-chip chip-2" data-refract="0.7" data-refract-bezel="16" data-refract-blur="4"><i></i><span class="en">Synced lyrics</span><span class="ar">كلمات متزامنة</span></div>
+          <div class="floating-chip chip-3" data-refract="0.7" data-refract-bezel="16" data-refract-blur="4"><i></i><span class="en">4 song display styles</span><span class="ar">4 أنماط لعرض الأغاني</span></div>
           <div class="phone hero-phone" aria-hidden="true">
+            <span class="phone-backplate"></span>
             <div class="phone-screen">
               <div class="notch"></div>
               <div class="np-screen">
@@ -257,7 +262,7 @@
           <article class="glass feature reveal" style="--d:60ms">
             <div class="f-ico"><svg><use href="#i-sparkle"/></svg></div>
             <h3><span class="en">Remote Config</span><span class="ar">إعدادات عن بُعد</span></h3>
-            <p><span class="en">UI sections, text and built-in feature flags can change from a JSON file in the repository, with rollback to the last good copy.</span><span class="ar">يمكن تغيير أقسام الواجهة والنصوص وبعض خصائص الميزات من ملف JSON في المستودع، مع رجوع تلقائي لآخر نسخة سليمة.</span></p>
+            <p><span class="en">A full remote design engine: semantic colours, typography, spacing, shapes, motion, component variants, layout presets and song display styles — all from one JSON file, with validation and rollback to the last good copy.</span><span class="ar">محرك تصميم كامل عن بُعد: ألوان دلالية، وخطوط، ومسافات، وأشكال، وحركة، وأنماط مكونات، وإعدادات تخطيط، وأنماط عرض الأغاني — كل ذلك من ملف JSON واحد، مع تحقق ورجوع تلقائي لآخر نسخة سليمة.</span></p>
           </article>
           <article class="glass feature reveal" style="--d:120ms">
             <div class="f-ico"><svg><use href="#i-shield"/></svg></div>
@@ -330,18 +335,39 @@
           <p><span class="en">Surfaces are built with the Glasmio library: each glass card samples the content behind it, applies blur and saturation, then adds edge highlights and depth shadows. You can tune the effect.</span><span class="ar">الأسطح مبنية بمكتبة Glasmio: كل بطاقة زجاجية تأخذ الألوان من الخلفية وتطبّق التمويه والتشبّع، ثم تضيف انعكاسات على الحواف وظلالاً للعمق. ويمكنك ضبط التأثير.</span></p>
         </div>
         <div class="glass-lab reveal">
-          <div class="glass-panel">
+          <div class="glass-panel glass" data-refract="0.9" data-refract-bezel="22" data-refract-blur="4">
             <span class="orb-sm" aria-hidden="true"></span>
             <div><b><span class="en">Clear glass</span><span class="ar">زجاج صافٍ</span></b><small><span class="en">Low diffusion, strong backdrop sampling.</span><span class="ar">انتشار منخفض مع إظهار واضح للخلفية.</span></small></div>
           </div>
-          <div class="glass-panel">
+          <div class="glass-panel glass" data-refract="0.9" data-refract-bezel="22" data-refract-blur="4">
             <span class="orb-sm" aria-hidden="true"></span>
             <div><b><span class="en">Tinted glass</span><span class="ar">زجاج ملوّن</span></b><small><span class="en">Glass Diffusion shifts from Clear to Tinted.</span><span class="ar">تنقل كثافة الزجاج بين الصافي والملوّن.</span></small></div>
           </div>
-          <div class="glass-panel">
+          <div class="glass-panel glass" data-refract="0.9" data-refract-bezel="22" data-refract-blur="4">
             <span class="orb-sm" aria-hidden="true"></span>
             <div><b><span class="en">Adaptive surfaces</span><span class="ar">أسطح متكيفة</span></b><small><span class="en">Each surface resolves light or dark from its backdrop.</span><span class="ar">يحدّد كل سطح نمطه الفاتح أو الداكن حسب الخلفية.</span></small></div>
           </div>
+        </div>
+        <div class="config-console">
+          <div class="config-copy glass">
+            <span class="eyebrow"><span class="en">Remote Config 2.0</span><span class="ar">الإعدادات عن بُعد 2.0</span></span>
+            <h3><span class="en">Design tokens from GitHub, <span class="grad">no APK needed.</span></span><span class="ar">رموز التصميم من GitHub، <span class="grad">بدون إصدار APK.</span></span></h3>
+            <p><span class="en">The app validates the JSON, clamps values to safe bounds, ignores unknown components, keeps the last good copy on any error, and never overrides your own theme, motion or language choices.</span><span class="ar">يتحقق التطبيق من JSON، ويقيّد القيم ضمن حدود آمنة، ويتجاهل المكونات غير المعروفة، ويحتفظ بآخر نسخة سليمة عند أي خطأ، ولا يتجاوز اختياراتك الشخصية للسمة أو الحركة أو اللغة.</span></p>
+          </div>
+          <pre class="config-code" aria-label="Remote Config design and song display example"><code><span class="c">// config/remote-config.json</span>
+{
+  <span class="k">"configVersion"</span>: <span class="n">2</span>,
+  <span class="k">"design"</span>: {
+    <span class="k">"preset"</span>: <span class="s">"liquid_glass"</span>,
+    <span class="k">"shapes"</span>: { <span class="k">"cornerRadius"</span>: <span class="n">20</span>, <span class="k">"glassTransparency"</span>: <span class="n">0.6</span> },
+    <span class="k">"components"</span>: { <span class="k">"miniPlayer"</span>: <span class="s">"glass_capsule"</span> }
+  },
+  <span class="k">"songDisplay"</span>: {
+    <span class="k">"globalPreset"</span>: <span class="s">"compact_list"</span>,
+    <span class="k">"applyToAllScreens"</span>: <span class="n">true</span>,
+    <span class="k">"appearance"</span>: { <span class="k">"coverSize"</span>: <span class="n">52</span>, <span class="k">"rowSpacing"</span>: <span class="n">16</span> }
+  }
+}</code></pre>
         </div>
         <div class="hero-meta" style="justify-content:center;margin-top:26px">
           <span class="pill"><span class="en">Liquid Glass on / off</span><span class="ar">تشغيل / إيقاف الزجاج السائل</span></span>
@@ -635,6 +661,41 @@
             <figcaption><b><span class="en">Update Center</span><span class="ar">مركز التحديثات</span></b><span class="en">Stable / Beta, version info, changelog, install</span><span class="ar">Stable / Beta، معلومات الإصدار، سجل التغييرات، التثبيت</span></figcaption>
           </figure>
         </div>
+        <figure class="gallery-card gallery-card--wide glass reveal">
+            <div class="gallery-copy">
+              <span class="eyebrow"><span class="en">New · Song Display</span><span class="ar">جديد · عرض الأغاني</span></span>
+              <h3><span class="en">Lark-style rows, <span class="grad">Glasmio glass.</span></span><span class="ar">صفوف بأسلوب Lark، <span class="grad">بزجاج Glasmio.</span></span></h3>
+              <p><span class="en">Songs float directly on the page backdrop: no boxed cards, the cover on the leading edge, title and artist beside it, and an accent wave on the playing track. The layout follows the app language, so the cover sits on the right in Arabic.</span><span class="ar">تطفو الأغاني مباشرة فوق خلفية الصفحة: بلا بطاقات بيضاء، والغلاف في جهة البداية، والاسم والفنان بجانبه، وموجة بلون السمة للأغنية المشغّلة. يتبع التخطيط لغة التطبيق، فيظهر الغلاف على اليمين في العربية.</span></p>
+              <div class="hero-meta">
+                <span class="pill">compact_list</span>
+                <span class="pill">card_list</span>
+                <span class="pill">grid</span>
+                <span class="pill">large_list</span>
+              </div>
+            </div>
+            <div class="phone songlist-phone" aria-hidden="true">
+              <div class="phone-screen">
+                <div class="notch"></div>
+                <div class="p-home-screen">
+                  <div class="p-status"><span>9:41</span><span>●●●</span></div>
+                  <div class="p-top"><div class="p-title">Songs</div><span class="p-icon-btn"><svg><use href="#i-search"/></svg></span></div>
+                  <div class="p-body">
+                    <div class="songlist">
+                      <div class="s-row"><div class="p-cover teal"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Midnight Glass</b><small>Glasmio Demo <span class="s-badge">LRC</span></small></div><svg width="13" height="13" style="color:rgba(244,247,251,.55);flex:none"><use href="#i-heart"/></svg></div>
+                      <div class="s-row"><div class="p-cover blue"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Frostlight</b><small>Liquid Glass Sessions</small></div><svg width="13" height="13" style="color:rgba(244,247,251,.55);flex:none"><use href="#i-heart"/></svg></div>
+                      <div class="s-row on"><div class="p-cover rose" style="position:relative"><svg><use href="#i-note"/></svg><span class="s-wave"><i></i><i></i><i></i><i></i></span></div><div class="p-txt"><b>Rose Horizon</b><small>Lily Hollow <span class="s-badge">2024</span></small></div><svg width="13" height="13" style="color:#7ff0c8;flex:none"><use href="#i-pause"/></svg></div>
+                      <div class="s-row"><div class="p-cover gold"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Emerald Echo</b><small>Glasmio Demo · 2:55</small></div><svg width="13" height="13" style="color:rgba(244,247,251,.55);flex:none"><use href="#i-heart"/></svg></div>
+                      <div class="s-row"><div class="p-cover violet"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Violet Drift</b><small>Liquid Glass Sessions</small></div><svg width="13" height="13" style="color:rgba(244,247,251,.55);flex:none"><use href="#i-heart"/></svg></div>
+                      <div class="s-row"><div class="p-cover ink"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Night Train</b><small>Local library · 3:40</small></div><svg width="13" height="13" style="color:rgba(244,247,251,.55);flex:none"><use href="#i-heart"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="p-mini"><div class="p-cover rose"><svg><use href="#i-note"/></svg></div><div class="p-txt"><b>Rose Horizon</b><small>Lily Hollow</small></div><svg><use href="#i-pause"/></svg><svg><use href="#i-next"/></svg></div>
+                  <div class="p-tabbar"><span><svg><use href="#i-home"/></svg>Home</span><span><svg><use href="#i-library"/></svg>Library</span><span class="on"><svg><use href="#i-list"/></svg>Songs</span><span><svg><use href="#i-heart"/></svg>Favorites</span><span><svg><use href="#i-gear"/></svg>Settings</span><span class="search"><svg><use href="#i-search"/></svg></span></div>
+                </div>
+              </div>
+            </div>
+            <figcaption><b><span class="en">Song Display · Compact List</span><span class="ar">عرض الأغاني · القائمة المدمجة</span></b><span class="en">Transparent rows on the backdrop, accent on the playing song</span><span class="ar">صفوف شفافة فوق الخلفية، وتمييز الأغنية المشغّلة بلون السمة</span></figcaption>
+          </figure>
         <p class="gallery-note"><span class="en">The phone screens above are interface previews rebuilt from the app's real Compose layouts, strings and theme colors. Track names are sample content for illustration.</span><span class="ar">شاشات الهواتف أعلاه معاينات للواجهة مبنية من تخطيطات التطبيق الحقيقية ونصوصه وألوانه. أسماء الأغاني محتوى تجريبي للتوضيح.</span></p>
       </div>
     </section>
@@ -712,6 +773,8 @@
     </div>
   </footer>
 
-  <script src="app.js?v=3" defer></script>
+  <script src="vendor/refraction.js?v=1" defer></script>
+  <script type="module" src="spatial.js?v=1"></script>
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>

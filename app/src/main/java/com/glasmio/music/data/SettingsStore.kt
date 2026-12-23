@@ -17,6 +17,9 @@ enum class ThemeMode { System, Light, Dark }
 enum class AppLanguage { System, Arabic, English }
 enum class LayoutOverride { Auto, Rtl, Ltr }
 enum class SongDisplaySize { Small, Medium, Large }
+
+/** User choice for song rows. Auto follows Remote Config (priority: user > remote > default). */
+enum class SongStylePreference { Auto, CompactList, CardList, Grid, LargeList }
 enum class GlassThemePreset { Emerald, Midnight, Frost, Rose }
 enum class UpdateChannel { Stable, Beta }
 
@@ -39,6 +42,7 @@ data class AppSettings(
     val reduceMotion: Boolean = false,
     // Appearance — song lists
     val songDisplaySize: SongDisplaySize = SongDisplaySize.Medium,
+    val songStylePreference: SongStylePreference = SongStylePreference.Auto,
     // App Icon Studio
     val appIcon: String = "default",
     // Layout
@@ -79,6 +83,7 @@ class SettingsStore(private val context: Context) {
         val animationEffects = booleanPreferencesKey("animation_effects")
         val reduceMotion = booleanPreferencesKey("reduce_motion")
         val songDisplaySize = stringPreferencesKey("song_display_size")
+        val songStylePreference = stringPreferencesKey("song_style_preference")
         val appIcon = stringPreferencesKey("app_icon")
         val separateNav = booleanPreferencesKey("separate_nav_item")
         val alwaysExpand = booleanPreferencesKey("always_expand_nav")
@@ -111,6 +116,7 @@ class SettingsStore(private val context: Context) {
             animationEffects = prefs[Keys.animationEffects] ?: defaults.animationEffects,
             reduceMotion = prefs[Keys.reduceMotion] ?: defaults.reduceMotion,
             songDisplaySize = prefs[Keys.songDisplaySize].toEnum(SongDisplaySize.entries, defaults.songDisplaySize),
+            songStylePreference = prefs[Keys.songStylePreference].toEnum(SongStylePreference.entries, defaults.songStylePreference),
             appIcon = prefs[Keys.appIcon] ?: defaults.appIcon,
             separateNavItem = prefs[Keys.separateNav] ?: defaults.separateNavItem,
             alwaysExpandNavigationBar = prefs[Keys.alwaysExpand] ?: defaults.alwaysExpandNavigationBar,
@@ -144,6 +150,7 @@ class SettingsStore(private val context: Context) {
                 animationEffects = prefs[Keys.animationEffects] ?: true,
                 reduceMotion = prefs[Keys.reduceMotion] ?: false,
                 songDisplaySize = prefs[Keys.songDisplaySize].toEnum(SongDisplaySize.entries, SongDisplaySize.Medium),
+                songStylePreference = prefs[Keys.songStylePreference].toEnum(SongStylePreference.entries, SongStylePreference.Auto),
                 appIcon = prefs[Keys.appIcon] ?: "default",
                 separateNavItem = prefs[Keys.separateNav] ?: true,
                 alwaysExpandNavigationBar = prefs[Keys.alwaysExpand] ?: false,
@@ -173,6 +180,7 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.animationEffects] = next.animationEffects
             prefs[Keys.reduceMotion] = next.reduceMotion
             prefs[Keys.songDisplaySize] = next.songDisplaySize.name
+            prefs[Keys.songStylePreference] = next.songStylePreference.name
             prefs[Keys.appIcon] = next.appIcon
             prefs[Keys.separateNav] = next.separateNavItem
             prefs[Keys.alwaysExpand] = next.alwaysExpandNavigationBar
