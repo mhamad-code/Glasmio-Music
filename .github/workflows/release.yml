@@ -113,7 +113,7 @@ jobs:
           GLASMIO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           GLASMIO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleRelease :app:testReleaseUnitTest \
+          ./gradlew :app:assembleRelease :app:testDebugUnitTest \
             -PglasmioVersionName="${{ steps.version.outputs.version }}" \
             -PglasmioVersionCode="${{ steps.version.outputs.version_code }}" \
             --console=plain
